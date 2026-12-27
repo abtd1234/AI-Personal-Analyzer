@@ -289,6 +289,7 @@ function openModule(name) {
       <br><br>
 
       <button onclick="saveCareer()">Save Career</button>
+      <button onclick="viewCareer()">View Saved Career</button>  
 
       <p id="careerMessage"></p>
     `;
@@ -377,6 +378,39 @@ function saveCareer() {
   document.getElementById("careerMessage").textContent =
     "Career information saved successfully!";
 }
+ function viewCareer() {
+
+  const careers =
+    JSON.parse(localStorage.getItem("careerHistory")) || [];
+
+  const moduleContent =
+    document.getElementById("moduleContent");
+
+  if (careers.length === 0) {
+    moduleContent.innerHTML =
+      "<p>No career records found.</p>";
+    return;
+  }
+
+  let output = "<h3>Saved Career History</h3>";
+
+  careers.forEach((item, index) => {
+    output += `
+      <div class="card">
+        <h4>Career Record ${index + 1}</h4>
+        <p><strong>Job Title:</strong> ${item.jobTitle}</p>
+        <p><strong>Organization:</strong> ${item.organization}</p>
+        <p><strong>Location:</strong> ${item.workLocation}</p>
+        <p><strong>Start Date:</strong> ${item.startDate}</p>
+        <p><strong>End Date:</strong> ${item.endDate}</p>
+        <p><strong>Responsibilities:</strong> ${item.responsibilities}</p>
+        <p><strong>Achievements:</strong> ${item.achievements}</p>
+      </div>
+    `;
+  });
+
+  moduleContent.innerHTML = output;
+} 
 function saveEducation() {
   const education = {
     level: document.getElementById("educationLevel").value,
