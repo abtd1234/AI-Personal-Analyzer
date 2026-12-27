@@ -199,7 +199,7 @@ function openModule(name) {
       <h3>Personal Information</h3>
 
       <label>Full Name</label>
-      <input id="fullName" type="text" placeholder="Enter full name">
+      <input id="fullName" type="text">
 
       <br><br>
 
@@ -209,12 +209,12 @@ function openModule(name) {
       <br><br>
 
       <label>Place of Birth</label>
-      <input id="birthPlace" type="text" placeholder="Enter birthplace">
+      <input id="birthPlace" type="text">
 
       <br><br>
 
       <label>Nationality</label>
-      <input id="nationality" type="text" placeholder="Enter nationality">
+      <input id="nationality" type="text">
 
       <br><br>
 
@@ -232,22 +232,65 @@ function openModule(name) {
       <br><br>
 
       <label>Work Experience</label>
-      <textarea id="experience"
-        placeholder="Describe work experience"></textarea>
+      <textarea id="experience"></textarea>
 
       <br><br>
 
       <label>Skills</label>
-      <textarea id="skills"
-        placeholder="Enter skills"></textarea>
+      <textarea id="skills"></textarea>
 
       <br><br>
 
-      <button onclick="savePersonalInfo()">
-        Save Information
-      </button>
+      <button onclick="savePersonalInfo()">Save Information</button>
 
       <p id="saveMessage"></p>
+    `;
+
+  } else if (name === "Career History") {
+
+    moduleContent.innerHTML = `
+      <h3>Career History</h3>
+
+      <label>Job Title</label>
+      <input id="jobTitle" type="text" placeholder="Enter job title">
+
+      <br><br>
+
+      <label>Organization</label>
+      <input id="organization" type="text" placeholder="Enter organization">
+
+      <br><br>
+
+      <label>Work Location</label>
+      <input id="workLocation" type="text" placeholder="Enter location">
+
+      <br><br>
+
+      <label>Start Date</label>
+      <input id="startDate" type="date">
+
+      <br><br>
+
+      <label>End Date</label>
+      <input id="endDate" type="date">
+
+      <br><br>
+
+      <label>Main Responsibilities</label>
+      <textarea id="responsibilities"
+        placeholder="Describe responsibilities"></textarea>
+
+      <br><br>
+
+      <label>Achievements</label>
+      <textarea id="achievements"
+        placeholder="Describe achievements"></textarea>
+
+      <br><br>
+
+      <button onclick="saveCareer()">Save Career</button>
+
+      <p id="careerMessage"></p>
     `;
 
   } else {
@@ -279,21 +322,44 @@ function savePersonalInfo() {
     return;
   }
 
-  localStorage.setItem(
-    "personalInfo",
-    JSON.stringify(person)
-  );
+  localStorage.setItem("personalInfo", JSON.stringify(person));
 
   document.getElementById("saveMessage").textContent =
     "Information saved successfully!";
-}  
+}
 
-function goHome() {
 
-  document.getElementById("modulePage").style.display = "none";
+function saveCareer() {
 
-  window.scrollTo(0, 0);
-}  
+  const career = {
+    jobTitle: document.getElementById("jobTitle").value,
+    organization: document.getElementById("organization").value,
+    workLocation: document.getElementById("workLocation").value,
+    startDate: document.getElementById("startDate").value,
+    endDate: document.getElementById("endDate").value,
+    responsibilities: document.getElementById("responsibilities").value,
+    achievements: document.getElementById("achievements").value
+  };
+
+  if (!career.jobTitle.trim()) {
+    alert("Please enter the job title.");
+    return;
+  }
+
+  let careers = JSON.parse(
+    localStorage.getItem("careerHistory") || "[]"
+  );
+
+  careers.push(career);
+
+  localStorage.setItem(
+    "careerHistory",
+    JSON.stringify(careers)
+  );
+
+  document.getElementById("careerMessage").textContent =
+    "Career information saved successfully!";
+}
 </script>
 
 </body>
