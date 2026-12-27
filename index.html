@@ -293,15 +293,31 @@ function openModule(name) {
       <p id="careerMessage"></p>
     `;
 
-  } else {
+  } else if (name === "Education Background") {
+  moduleContent.innerHTML = `
+    <h3>Education Background</h3>
 
-    moduleContent.innerHTML = `
-      <h3>${name}</h3>
-      <p>This module is under development.</p>
-    `;
-  }
+    <label>Education Level</label>
+    <input id="educationLevel" type="text"
+      placeholder="Degree, Diploma, Certificate">
 
-  window.scrollTo(0, 0);
+    <label>Field of Study</label>
+    <input id="fieldOfStudy" type="text"
+      placeholder="e.g. Mechanical Engineering">
+
+    <label>Institution</label>
+    <input id="institution" type="text">
+
+    <label>Graduation Year</label>
+    <input id="graduationYear" type="number">
+
+    <button onclick="saveEducation()">Save Education</button>
+  `;
+}
+else {
+  moduleContent.innerHTML =
+    "<p>Welcome to " + name + " module.</p>" +
+    "<p>This module is under development.</p>";
 }
 
 
@@ -360,6 +376,60 @@ function saveCareer() {
   document.getElementById("careerMessage").textContent =
     "Career information saved successfully!";
 }
+function saveEducation() {
+  const education = {
+    level: document.getElementById("educationLevel").value,
+    field: document.getElementById("fieldOfStudy").value,
+    institution: document.getElementById("institution").value,
+    graduationYear: document.getElementById("graduationYear").value
+  };
+
+  if (!education.level || !education.field ||
+      !education.institution || !education.graduationYear) {
+    alert("Please complete all fields.");
+    return;
+  }
+
+  let educationList =
+    JSON.parse(localStorage.getItem("educationHistory")) || [];
+
+  educationList.push(education);
+
+  localStorage.setItem(
+    "educationHistory",
+    JSON.stringify(educationList)
+  );
+
+  alert("Education information saved successfully!");
+}  
+function viewEducation() {
+  const educationList =
+    JSON.parse(localStorage.getItem("educationHistory")) || [];
+
+  const moduleContent =
+    document.getElementById("moduleContent");
+
+  if (educationList.length === 0) {
+    moduleContent.innerHTML = "<p>No education records found.</p>";
+    return;
+  }
+
+  let output = "<h3>Saved Education Records</h3>";
+
+  educationList.forEach((item, index) => {
+    output += `
+      <div class="card">
+        <h4>Record ${index + 1}</h4>
+        <p><strong>Level:</strong> ${item.level}</p>
+        <p><strong>Field:</strong> ${item.field}</p>
+        <p><strong>Institution:</strong> ${item.institution}</p>
+        <p><strong>Graduation Year:</strong> ${item.graduationYear}</p>
+      </div>
+    `;
+  });
+
+  moduleContent.innerHTML = output;
+}  
 </script>
 
 </body>
