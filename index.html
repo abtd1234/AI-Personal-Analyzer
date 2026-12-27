@@ -114,23 +114,45 @@
   <div class="card">
     <h2 id="modulesTitle">AI Analysis Modules</h2>
 
-    <div class="menu">
-      <button>Personal Background</button>
-      <button>Career History</button>
-      <button>Education Analysis</button>
-      <button>Photo Recognition</button>
-      <button>Document Scanner</button>
-      <button>IQ Test</button>
-      <button>Skills Assessment</button>
-      <button>Future Career</button>
-      <button>AI Recommendations</button>
-      <button>PDF Reports</button>
-    </div>
+ <div class="menu">
+
+  <button onclick="openModule('Personal Background')">Personal Background</button>
+
+  <button onclick="openModule('Career History')">Career History</button>
+
+  <button onclick="openModule('Education Analysis')">Education Analysis</button>
+
+  <button onclick="openModule('Photo Recognition')">Photo Recognition</button>
+
+  <button onclick="openModule('Document Scanner')">Document Scanner</button>
+
+  <button onclick="openModule('IQ Test')">IQ Test</button>
+
+  <button onclick="openModule('Skills Assessment')">Skills Assessment</button>
+
+  <button onclick="openModule('Future Career')">Future Career</button>
+
+  <button onclick="openModule('AI Recommendations')">AI Recommendations</button>
+
+  <button onclick="openModule('PDF Reports')">PDF Reports</button>
+
+</div> 
   </div>
 
 </div>
 
-<footer>
+<div id="modulePage" class="card" style="display:none;">
+
+  <button onclick="goHome()">← Back</button>
+
+  <h2 id="moduleTitle">Module</h2>
+
+  <div id="moduleContent">
+    Module content will appear here.
+  </div>
+
+</div>
+  <footer>
   AI Personal Analyzer | Version 1.0
 </footer>
 
@@ -162,6 +184,29 @@ function changeLanguage() {
       "AI Analysis Modules";
   }
 }
+function openModule(name) {
+
+  const modulePage = document.getElementById("modulePage");
+  const moduleTitle = document.getElementById("moduleTitle");
+  const moduleContent = document.getElementById("moduleContent");
+
+  modulePage.style.display = "block";
+
+  moduleTitle.textContent = name;
+
+  moduleContent.innerHTML =
+    "<p>Welcome to " + name + " module.</p>" +
+    "<p>This module is under development.</p>";
+
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+
+  document.getElementById("modulePage").style.display = "none";
+
+  window.scrollTo(0, 0);
+}  
 </script>
 
 </body>
