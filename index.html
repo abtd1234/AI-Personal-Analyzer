@@ -242,6 +242,7 @@ function openModule(name) {
       <br><br>
 
       <button onclick="savePersonalInfo()">Save Information</button>
+      <button onclick="viewPersonalInfo()">View Saved Personal Information</button>
 
       <p id="saveMessage"></p>
     `;
@@ -349,6 +350,31 @@ function savePersonalInfo() {
   document.getElementById("saveMessage").textContent =
     "Information saved successfully!";
 }
+ function viewPersonalInfo() {
+
+  const person =
+    JSON.parse(localStorage.getItem("personalInfo"));
+
+  const moduleContent =
+    document.getElementById("moduleContent");
+
+  if (!person) {
+    moduleContent.innerHTML =
+      "<p>No personal information found.</p>";
+    return;
+  }
+
+  moduleContent.innerHTML = `
+    <h3>Saved Personal Information</h3>
+    <p>Full Name: ${person.fullName}</p>
+    <p>Birth Date: ${person.birthDate}</p>
+    <p>Birth Place: ${person.birthPlace}</p>
+    <p>Nationality: ${person.nationality}</p>
+    <p>Education: ${person.education}</p>
+    <p>Experience: ${person.experience}</p>
+    <p>Skills: ${person.skills}</p>
+  `;
+} 
 
 
 function saveCareer() {
