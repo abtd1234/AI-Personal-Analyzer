@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Personal Analyzer</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    header {
+      background: #176b45;
+      color: white;
+      padding: 22px 15px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 25px;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 900px;
+      margin: 25px auto;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #00000010;
+    }
+
+    .card h2 {
+      color: #176b45;
+      margin-top: 0;
+    }
+
+    button, select {
+      padding: 12px;
+      border-radius: 7px;
+      border: none;
+      font-size: 15px;
+    }
+
+    select {
+      border: 1px solid #ccc;
+      background: white;
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .menu button {
+      background: #e6f4ec;
+      color: #176b45;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .menu button:hover {
+      background: #ccebd9;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #64748b;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>AI Personal Analyzer</h1>
+  <p>Personal Background & Future Potential Analysis</p>
+  <p>የግል ታሪክና የወደፊት እድል ትንተና</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Select Language / ቋንቋ ይምረጡ</h2>
+
+    <select id="language" onchange="changeLanguage()">
+      <option value="en">English</option>
+      <option value="am">አማርኛ</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2 id="welcome">Welcome to AI Personal Analyzer</h2>
+    <p id="description">
+      Explore personal background, skills and career opportunities.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2 id="modulesTitle">AI Analysis Modules</h2>
+
+    <div class="menu">
+      <button>Personal Background</button>
+      <button>Career History</button>
+      <button>Education Analysis</button>
+      <button>Photo Recognition</button>
+      <button>Document Scanner</button>
+      <button>IQ Test</button>
+      <button>Skills Assessment</button>
+      <button>Future Career</button>
+      <button>AI Recommendations</button>
+      <button>PDF Reports</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  AI Personal Analyzer | Version 1.0
+</footer>
+
+<script>
+function changeLanguage() {
+
+  const language = document.getElementById("language").value;
+
+  if (language === "am") {
+
+    document.getElementById("welcome").textContent =
+      "እንኳን ወደ AI Personal Analyzer በደህና መጡ";
+
+    document.getElementById("description").textContent =
+      "የግል ታሪክ፣ ክህሎትና የሙያ እድሎችን ይመርምሩ።";
+
+    document.getElementById("modulesTitle").textContent =
+      "የAI ትንተና ክፍሎች";
+
+  } else {
+
+    document.getElementById("welcome").textContent =
+      "Welcome to AI Personal Analyzer";
+
+    document.getElementById("description").textContent =
+      "Explore personal background, skills and career opportunities.";
+
+    document.getElementById("modulesTitle").textContent =
+      "AI Analysis Modules";
+  }
+}
+</script>
+
+</body>
+</html>
