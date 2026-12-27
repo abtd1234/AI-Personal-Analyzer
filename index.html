@@ -110,6 +110,25 @@
       Explore personal background, skills and career opportunities.
     </p>
   </div>
+  <div class="card">
+  <h2>Personal Data Dashboard</h2>
+
+  <p>Personal Information:
+    <span id="personalStatus">Not Saved</span>
+  </p>
+
+  <p>Career Records:
+    <span id="careerCount">0</span>
+  </p>
+
+  <p>Education Records:
+    <span id="educationCount">0</span>
+  </p>
+
+  <button onclick="updateDashboard()">
+    Refresh Dashboard
+  </button>
+</div>
 
   <div class="card">
     <h2 id="modulesTitle">AI Analysis Modules</h2>
@@ -327,6 +346,29 @@ function goHome() {
   document.getElementById("modulePage").style.display = "none";
   window.scrollTo(0, 0);
 }  
+function updateDashboard() {
+
+  const person =
+    JSON.parse(localStorage.getItem("personalInfo"));
+
+  const careers =
+    JSON.parse(localStorage.getItem("careerHistory")) || [];
+
+  const education =
+    JSON.parse(localStorage.getItem("educationHistory")) || [];
+
+  document.getElementById("personalStatus").textContent =
+    person ? "Saved" : "Not Saved";
+
+  document.getElementById("careerCount").textContent =
+    careers.length;
+
+  document.getElementById("educationCount").textContent =
+    education.length;
+}  
+window.addEventListener("load", function () {
+  updateDashboard();
+});  
 
 function savePersonalInfo() {
 
