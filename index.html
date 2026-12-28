@@ -381,7 +381,112 @@ function openModule(name) {
     <button onclick="saveEducation()">Save Education</button>
   `;
 }
-else {
+} else if (name === "Skills Assessment") {
+
+  moduleContent.innerHTML = `
+    <h3>Skills Assessment</h3>
+
+    <p>Answer the following questions to assess your skills.</p>
+
+    <form id="skillsForm">
+
+      <h4>1. Which skill are you strongest in?</h4>
+      <select id="skill1" required>
+        <option value="">Select</option>
+        <option value="10">Communication</option>
+        <option value="10">Technical Skills</option>
+        <option value="10">Problem Solving</option>
+        <option value="10">Leadership</option>
+      </select>
+
+      <h4>2. How do you solve difficult problems?</h4>
+      <select id="skill2" required>
+        <option value="">Select</option>
+        <option value="10">Analyze the problem carefully</option>
+        <option value="7">Ask others for advice</option>
+        <option value="5">Try different solutions</option>
+      </select>
+
+      <h4>3. How well do you work with others?</h4>
+      <select id="skill3" required>
+        <option value="">Select</option>
+        <option value="10">Very well</option>
+        <option value="7">Moderately well</option>
+        <option value="4">I need improvement</option>
+      </select>
+
+      <h4>4. How do you learn new skills?</h4>
+      <select id="skill4" required>
+        <option value="">Select</option>
+        <option value="10">Practice and research</option>
+        <option value="7">Learning from others</option>
+        <option value="5">Reading books</option>
+      </select>
+
+      <h4>5. How do you manage your time?</h4>
+      <select id="skill5" required>
+        <option value="">Select</option>
+        <option value="10">I plan my activities</option>
+        <option value="7">I use a daily schedule</option>
+        <option value="4">I need improvement</option>
+      </select>
+
+      <br><br>
+
+      <button type="submit">Calculate My Skills</button>
+
+    </form>
+
+    <div id="skillsResult"></div>
+  `;
+
+  document.getElementById("skillsForm")
+    .addEventListener("submit", function(event) {
+
+      event.preventDefault();
+
+      let total = 0;
+
+      for (let i = 1; i <= 5; i++) {
+        total += Number(
+          document.getElementById("skill" + i).value
+        );
+      }
+
+      const percentage = total / 50 * 100;
+
+      let level = "";
+
+      if (percentage >= 80) {
+        level = "Strong Skills";
+      } else if (percentage >= 60) {
+        level = "Developing Skills";
+      } else {
+        level = "Needs More Practice";
+      }
+
+      const result = {
+        score: percentage,
+        level: level,
+        date: new Date().toLocaleDateString()
+      };
+
+      localStorage.setItem(
+        "skillsAssessment",
+        JSON.stringify(result)
+      );
+
+      document.getElementById("skillsResult").innerHTML = `
+        <div class="card">
+          <h3>Assessment Result</h3>
+          <h2>${percentage}%</h2>
+          <p>Skill Level: ${level}</p>
+          <p>Assessment completed successfully!</p>
+        </div>
+      `;
+    });
+
+} else {
   moduleContent.innerHTML =
     "<p>Welcome to " + name + " module.</p>" +
     "<p>This module is under development.</p>";
