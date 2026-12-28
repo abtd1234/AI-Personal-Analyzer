@@ -313,6 +313,29 @@ function openModule(name) {
 
       <p id="careerMessage"></p>
     `;
+   } else if (name === "Photo Recognition") {
+
+  moduleContent.innerHTML = `
+    <h3>Photo Recognition</h3>
+
+    <p>Select a photo to preview it.</p>
+
+    <input
+      type="file"
+      id="photoInput"
+      accept="image/*"
+      onchange="previewPhoto()"
+    >
+
+    <br><br>
+
+    <img
+      id="photoPreview"
+      style="max-width:100%; display:none;"
+    >
+
+    <p id="photoMessage"></p>
+  `; 
 
  } else if (name === "Education Analysis") { 
   moduleContent.innerHTML = `
@@ -342,6 +365,38 @@ else {
 }
 window.scrollTo(0, 0);
 }
+ function previewPhoto() {
+
+  const input =
+    document.getElementById("photoInput");
+
+  const preview =
+    document.getElementById("photoPreview");
+
+  const message =
+    document.getElementById("photoMessage");
+
+  const file = input.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent = "Please select an image.";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    preview.src = event.target.result;
+    preview.style.display = "block";
+    message.textContent = "Photo loaded successfully!";
+  };
+
+  reader.readAsDataURL(file);
+} 
 function goHome() {
   document.getElementById("modulePage").style.display = "none";
   window.scrollTo(0, 0);
