@@ -658,6 +658,17 @@ function viewEducation() {
 
   moduleContent.innerHTML = output;
 }  
+ if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js")
+      .then(function() {
+        console.log("Offline support is ready.");
+      })
+      .catch(function(error) {
+        console.log("Service Worker Error:", error);
+      });
+  });
+} 
 </script>
 
 </body>
