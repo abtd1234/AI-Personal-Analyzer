@@ -336,6 +336,29 @@ function openModule(name) {
 
     <p id="photoMessage"></p>
   `; 
+  } else if (name === "Document Scanner") {
+
+  moduleContent.innerHTML = `
+    <h3>Document Scanner</h3>
+
+    <p>Select a document image.</p>
+
+    <input
+      type="file"
+      id="documentInput"
+      accept="image/*"
+      onchange="previewDocument()"
+    >
+
+    <br><br>
+
+    <img
+      id="documentPreview"
+      style="max-width:100%; display:none;"
+    >
+
+    <p id="documentMessage"></p>
+  `;  
 
  } else if (name === "Education Analysis") { 
   moduleContent.innerHTML = `
@@ -405,6 +428,41 @@ message.innerHTML = `
 
   reader.readAsDataURL(file);
 } 
+function previewDocument() {
+
+  const input =
+    document.getElementById("documentInput");
+
+  const preview =
+    document.getElementById("documentPreview");
+
+  const message =
+    document.getElementById("documentMessage");
+
+  const file = input.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent =
+      "Please select a document image.";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    preview.src = event.target.result;
+    preview.style.display = "block";
+
+    message.textContent =
+      "Document image loaded successfully!";
+  };
+
+  reader.readAsDataURL(file);
+}  
 function goHome() {
   document.getElementById("modulePage").style.display = "none";
   window.scrollTo(0, 0);
