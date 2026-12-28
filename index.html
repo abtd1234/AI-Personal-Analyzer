@@ -392,7 +392,15 @@ window.scrollTo(0, 0);
   reader.onload = function(event) {
     preview.src = event.target.result;
     preview.style.display = "block";
-    message.textContent = "Photo loaded successfully!";
+    const sizeKB = (file.size / 1024).toFixed(2);
+
+message.innerHTML = `
+  <strong>Photo Details</strong><br>
+  File Name: ${file.name}<br>
+  File Type: ${file.type}<br>
+  File Size: ${sizeKB} KB<br>
+  Photo loaded successfully!
+`;
   };
 
   reader.readAsDataURL(file);
