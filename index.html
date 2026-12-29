@@ -896,9 +896,10 @@ ${am
         </html>
       `);
 
-      printWindow.document.close();
-    });  
-} } else if (name === "Data Backup") {
+   printWindow.document.close();
+    });
+
+} else if (name === "Data Backup") {
 
   const am = document.getElementById("language").value === "am";
 
@@ -932,7 +933,7 @@ ${am
 }
 
 window.scrollTo(0, 0);
-}
+} 
 
   moduleContent.innerHTML = `
     <h3>Data Backup & Restore</h3>
