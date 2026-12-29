@@ -336,6 +336,78 @@ function openModule(name) {
 
     <p id="photoMessage"></p>
   `; 
+  } else if (name === "IQ Test") {
+
+  moduleContent.innerHTML = `
+    <h3>IQ Practice Test</h3>
+    <p>This is a practice quiz, not a scientific IQ measurement.</p>
+
+    <form id="iqForm">
+
+      <h4>1. What comes next? 2, 4, 6, 8, ...</h4>
+      <select id="iq1" required>
+        <option value="">Select</option>
+        <option value="10">10</option>
+        <option value="12">12</option>
+        <option value="14">14</option>
+      </select>
+
+      <h4>2. Which number is different?</h4>
+      <select id="iq2" required>
+        <option value="">Select</option>
+        <option value="3">3</option>
+        <option value="6">6</option>
+        <option value="11">11</option>
+        <option value="12">12</option>
+      </select>
+
+      <h4>3. Are all cats animals?</h4>
+      <select id="iq3" required>
+        <option value="">Select</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+      </select>
+
+      <h4>4. What is 15 + 7?</h4>
+      <select id="iq4" required>
+        <option value="">Select</option>
+        <option value="20">20</option>
+        <option value="22">22</option>
+        <option value="24">24</option>
+      </select>
+
+      <h4>5. Which number is largest?</h4>
+      <select id="iq5" required>
+        <option value="">Select</option>
+        <option value="0.5">0.5</option>
+        <option value="0.75">0.75</option>
+        <option value="0.9">0.9</option>
+      </select>
+
+      <button type="submit">Submit Test</button>
+    </form>
+
+    <div id="iqResult"></div>
+  `;
+
+  document.getElementById("iqForm")
+    .addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      let score = 0;
+
+      if (document.getElementById("iq1").value === "10") score++;
+      if (document.getElementById("iq2").value === "11") score++;
+      if (document.getElementById("iq3").value === "Yes") score++;
+      if (document.getElementById("iq4").value === "22") score++;
+      if (document.getElementById("iq5").value === "0.9") score++;
+
+      document.getElementById("iqResult").innerHTML =
+        "<h3>Your Score: " + score + " / 5</h3>" +
+        "<p>This is a practice score, not an actual IQ score.</p>";
+
+      localStorage.setItem("iqTestResult", score);
+    });  
   } else if (name === "Document Scanner") {
 
   moduleContent.innerHTML = `
