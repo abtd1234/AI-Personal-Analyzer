@@ -934,25 +934,6 @@ ${am
 
 window.scrollTo(0, 0);
 } 
-
-  moduleContent.innerHTML = `
-    <h3>Data Backup & Restore</h3>
-
-    <button onclick="backupData()">
-      Download Backup
-    </button>
-
-    <br><br>
-
-    <label>Select Backup File</label>
-
-    <input
-      type="file"
-      accept=".json,application/json"
-      onchange="restoreData(event)"
-    >
-  `;
-}  
  function previewPhoto() {
 
   const input =
