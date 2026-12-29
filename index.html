@@ -898,14 +898,41 @@ ${am
 
       printWindow.document.close();
     });  
+} } else if (name === "Data Backup") {
+
+  const am = document.getElementById("language").value === "am";
+
+  moduleContent.innerHTML = `
+    <h3>${am ? "የመረጃ ምትኬና መመለሻ" : "Data Backup & Restore"}</h3>
+
+    <p>${am ? "መረጃዎችህን ለማውረድ፦" : "Download your saved data:"}</p>
+
+    <button onclick="backupData()">
+      ${am ? "የመረጃ ምትኬ አውርድ" : "Download Backup"}
+    </button>
+
+    <br><br>
+
+    <label>${am ? "የምትኬ ፋይል ምረጥ" : "Select Backup File"}</label>
+
+    <br><br>
+
+    <input
+      type="file"
+      accept=".json,application/json"
+      onchange="restoreData(event)"
+    >
+  `;
+
 } else {
+
   moduleContent.innerHTML =
     "<p>Welcome to " + name + " module.</p>" +
     "<p>This module is under development.</p>";
 }
+
 window.scrollTo(0, 0);
 }
-else if (name === "Data Backup") {
 
   moduleContent.innerHTML = `
     <h3>Data Backup & Restore</h3>
