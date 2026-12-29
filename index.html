@@ -154,6 +154,11 @@
   <button onclick="openModule('AI Recommendations')">AI Recommendations</button>
 
   <button onclick="openModule('PDF Reports')">PDF Reports</button>
+   <button
+  class="module-button"
+  onclick="openModule('Data Backup')">
+  Data Backup
+</button>
 
 </div> 
   </div>
@@ -900,6 +905,26 @@ ${am
 }
 window.scrollTo(0, 0);
 }
+else if (name === "Data Backup") {
+
+  moduleContent.innerHTML = `
+    <h3>Data Backup & Restore</h3>
+
+    <button onclick="backupData()">
+      Download Backup
+    </button>
+
+    <br><br>
+
+    <label>Select Backup File</label>
+
+    <input
+      type="file"
+      accept=".json,application/json"
+      onchange="restoreData(event)"
+    >
+  `;
+}  
  function previewPhoto() {
 
   const input =
@@ -1204,7 +1229,74 @@ function savePersonalInfo() {
         console.log("Service Worker Error:", error);
       });
   });
-} 
+}
+function backupData() {
+
+  const backup = {
+    appName: "AI Personal Analyzer",
+    backupDate: new Date().toISOString(),
+    data: {}
+  };
+
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    backup.data[key] = localStorage.getItem(key);
+  }
+
+  const file = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    { type: "application/json" }
+  );
+
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "AI-Personal-Analyzer-Backup.json";
+  link.click();
+
+  URL.revokeObjectURL(link.href);
+}
+
+function restoreData(event) {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+
+    try {
+      const backup = JSON.parse(e.target.result);
+
+      if (
+        backup.appName !== "AI Personal Analyzer" ||
+        !backup.data ||
+        typeof backup.data !== "object"
+      ) {
+        alert("Invalid backup file.");
+        return;
+      }
+
+      if (!confirm("Restore backup? Existing data with matching keys will be replaced.")) {
+        return;
+      }
+
+      Object.keys(backup.data).forEach(key => {
+        localStorage.setItem(key, backup.data[key]);
+      });
+
+      alert("Data restored successfully!");
+
+      location.reload();
+
+    } catch (error) {
+      alert("Could not restore this backup file.");
+    }
+  };
+
+  reader.readAsText(file);
+}  
 </script>
 
 </body>
