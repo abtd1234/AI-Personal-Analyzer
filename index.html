@@ -307,54 +307,65 @@ if (name === "Personal Background") {
     <p id="saveMessage"></p>
   `;
 
-} else if (name === "Career History") {
+ } else if (name === "Career History") {
+
+    const am = document.getElementById("language").value === "am";
 
     moduleContent.innerHTML = `
-      <h3>Career History</h3>
+      <h3>${am ? "የሥራ ታሪክ" : "Career History"}</h3>
 
-      <label>Job Title</label>
-      <input id="jobTitle" type="text" placeholder="Enter job title">
-
-      <br><br>
-
-      <label>Organization</label>
-      <input id="organization" type="text" placeholder="Enter organization">
+      <label>${am ? "የሥራ መደብ" : "Job Title"}</label>
+      <input id="jobTitle" type="text"
+        placeholder="${am ? "የሥራ መደብ ያስገቡ" : "Enter job title"}">
 
       <br><br>
 
-      <label>Work Location</label>
-      <input id="workLocation" type="text" placeholder="Enter location">
+      <label>${am ? "ድርጅት" : "Organization"}</label>
+      <input id="organization" type="text"
+        placeholder="${am ? "የድርጅቱን ስም ያስገቡ" : "Enter organization"}">
 
       <br><br>
 
-      <label>Start Date</label>
+      <label>${am ? "የሥራ ቦታ" : "Work Location"}</label>
+      <input id="workLocation" type="text"
+        placeholder="${am ? "የሥራ ቦታ ያስገቡ" : "Enter location"}">
+
+      <br><br>
+
+      <label>${am ? "የጀመሩበት ቀን" : "Start Date"}</label>
       <input id="startDate" type="date">
 
       <br><br>
 
-      <label>End Date</label>
+      <label>${am ? "የጨረሱበት ቀን" : "End Date"}</label>
       <input id="endDate" type="date">
 
       <br><br>
 
-      <label>Main Responsibilities</label>
+      <label>${am ? "ዋና ዋና ኃላፊነቶች" : "Main Responsibilities"}</label>
       <textarea id="responsibilities"
-        placeholder="Describe responsibilities"></textarea>
+        placeholder="${am ? "ኃላፊነቶችን ይግለጹ" : "Describe responsibilities"}"></textarea>
 
       <br><br>
 
-      <label>Achievements</label>
+      <label>${am ? "ስኬቶች" : "Achievements"}</label>
       <textarea id="achievements"
-        placeholder="Describe achievements"></textarea>
+        placeholder="${am ? "ያሳኩዋቸውን ስኬቶች ይግለጹ" : "Describe achievements"}"></textarea>
 
       <br><br>
 
-      <button onclick="saveCareer()">Save Career</button>
-      <button onclick="viewCareer()">View Saved Career</button>  
+      <button onclick="saveCareer()">
+        ${am ? "የሥራ መረጃውን አስቀምጥ" : "Save Career"}
+      </button>
+
+      <button onclick="viewCareer()">
+        ${am ? "የተቀመጠውን የሥራ ታሪክ አሳይ" : "View Saved Career"}
+      </button>
 
       <p id="careerMessage"></p>
     `;
-   } else if (name === "Photo Recognition") {
+
+} else if (name === "Photo Recognition") {   
 
   moduleContent.innerHTML = `
     <h3>Photo Recognition</h3>
