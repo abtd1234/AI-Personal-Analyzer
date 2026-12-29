@@ -244,7 +244,23 @@ function openModule(name) {
   const moduleContent = document.getElementById("moduleContent");
 
   modulePage.style.display = "block";
-  moduleTitle.textContent = name;
+const am = document.getElementById("language").value === "am";
+
+const moduleTranslations = {
+  "Personal Background": "የግል መረጃ",
+  "Career History": "የሥራ ታሪክ",
+  "Education Analysis": "የትምህርት ትንተና",
+  "Photo Recognition": "የፎቶ ምርመራ",
+  "Document Scanner": "የሰነድ ማንበቢያ",
+  "IQ Test": "የአስተሳሰብ ፈተና",
+  "Skills Assessment": "የክህሎት ግምገማ",
+  "Future Career": "የወደፊት ሙያ",
+  "AI Recommendations": "የAI ምክረ ሐሳቦች",
+  "PDF Reports": "የPDF ሪፖርቶች"
+};
+
+moduleTitle.textContent =
+  am ? (moduleTranslations[name] || name) : name; 
 
 if (name === "Personal Background") {
 
@@ -963,7 +979,12 @@ function goHome() {
   document.getElementById("modulePage").style.display = "none";
   window.scrollTo(0, 0);
 }  
+if (typeof currentModule !== "undefined" && currentModule) {
+  openModule(currentModule);
+}  
 function updateDashboard() {
+
+  const am = document.getElementById("language").value === "am";
 
   const person =
     JSON.parse(localStorage.getItem("personalInfo"));
@@ -975,7 +996,9 @@ function updateDashboard() {
     JSON.parse(localStorage.getItem("educationHistory")) || [];
 
   document.getElementById("personalStatus").textContent =
-    person ? "Saved" : "Not Saved";
+    person
+      ? (am ? "ተቀምጧል" : "Saved")
+      : (am ? "አልተቀመጠም" : "Not Saved");
 
   document.getElementById("careerCount").textContent =
     careers.length;
@@ -983,11 +1006,10 @@ function updateDashboard() {
   document.getElementById("educationCount").textContent =
     education.length;
 }  
-window.addEventListener("load", function () {
-  updateDashboard();
-});  
 
 function savePersonalInfo() {
+
+  const am = document.getElementById("language").value === "am";
 
   const person = {
     fullName: document.getElementById("fullName").value,
@@ -1000,16 +1022,18 @@ function savePersonalInfo() {
   };
 
   if (!person.fullName.trim()) {
-    alert("Please enter the person's name.");
+    alert(am ? "እባክዎ ሙሉ ስም ያስገቡ።" : "Please enter the person's name.");
     return;
   }
 
   localStorage.setItem("personalInfo", JSON.stringify(person));
 
   document.getElementById("saveMessage").textContent =
-    "Information saved successfully!";
+    am ? "መረጃው በተሳካ ሁኔታ ተቀምጧል!" : "Information saved successfully!";
 }
  function viewPersonalInfo() {
+
+  const am = document.getElementById("language").value === "am";
 
   const person =
     JSON.parse(localStorage.getItem("personalInfo"));
@@ -1019,24 +1043,25 @@ function savePersonalInfo() {
 
   if (!person) {
     moduleContent.innerHTML =
-      "<p>No personal information found.</p>";
+      `<p>${am ? "ምንም የግል መረጃ አልተገኘም።" : "No personal information found."}</p>`;
     return;
   }
 
   moduleContent.innerHTML = `
-    <h3>Saved Personal Information</h3>
-    <p>Full Name: ${person.fullName}</p>
-    <p>Birth Date: ${person.birthDate}</p>
-    <p>Birth Place: ${person.birthPlace}</p>
-    <p>Nationality: ${person.nationality}</p>
-    <p>Education: ${person.education}</p>
-    <p>Experience: ${person.experience}</p>
-    <p>Skills: ${person.skills}</p>
+    <h3>${am ? "የተቀመጠ የግል መረጃ" : "Saved Personal Information"}</h3>
+
+    <p>${am ? "ሙሉ ስም" : "Full Name"}: ${person.fullName}</p>
+    <p>${am ? "የትውልድ ቀን" : "Birth Date"}: ${person.birthDate}</p>
+    <p>${am ? "የትውልድ ቦታ" : "Birth Place"}: ${person.birthPlace}</p>
+    <p>${am ? "ዜግነት" : "Nationality"}: ${person.nationality}</p>
+    <p>${am ? "የትምህርት ደረጃ" : "Education"}: ${person.education}</p>
+    <p>${am ? "የሥራ ልምድ" : "Experience"}: ${person.experience}</p>
+    <p>${am ? "ክህሎቶች" : "Skills"}: ${person.skills}</p>
   `;
 } 
+ function saveCareer() {
 
-
-function saveCareer() {
+  const am = document.getElementById("language").value === "am";
 
   const career = {
     jobTitle: document.getElementById("jobTitle").value,
@@ -1049,7 +1074,7 @@ function saveCareer() {
   };
 
   if (!career.jobTitle.trim()) {
-    alert("Please enter the job title.");
+    alert(am ? "እባክዎ የሥራ መደቡን ያስገቡ።" : "Please enter the job title.");
     return;
   }
 
@@ -1065,9 +1090,11 @@ function saveCareer() {
   );
 
   document.getElementById("careerMessage").textContent =
-    "Career information saved successfully!";
-}
+    am ? "የሥራ መረጃው በተሳካ ሁኔታ ተቀምጧል!" : "Career information saved successfully!";
+} 
  function viewCareer() {
+
+  const am = document.getElementById("language").value === "am";
 
   const careers =
     JSON.parse(localStorage.getItem("careerHistory")) || [];
@@ -1077,30 +1104,34 @@ function saveCareer() {
 
   if (careers.length === 0) {
     moduleContent.innerHTML =
-      "<p>No career records found.</p>";
+      `<p>${am ? "ምንም የሥራ መዝገብ አልተገኘም።" : "No career records found."}</p>`;
     return;
   }
 
-  let output = "<h3>Saved Career History</h3>";
+  let output = `<h3>${am ? "የተቀመጡ የሥራ ታሪኮች" : "Saved Career History"}</h3>`;
 
   careers.forEach((item, index) => {
     output += `
       <div class="card">
-        <h4>Career Record ${index + 1}</h4>
-        <p><strong>Job Title:</strong> ${item.jobTitle}</p>
-        <p><strong>Organization:</strong> ${item.organization}</p>
-        <p><strong>Location:</strong> ${item.workLocation}</p>
-        <p><strong>Start Date:</strong> ${item.startDate}</p>
-        <p><strong>End Date:</strong> ${item.endDate}</p>
-        <p><strong>Responsibilities:</strong> ${item.responsibilities}</p>
-        <p><strong>Achievements:</strong> ${item.achievements}</p>
+        <h4>${am ? "የሥራ መዝገብ" : "Career Record"} ${index + 1}</h4>
+
+        <p><strong>${am ? "የሥራ መደብ" : "Job Title"}:</strong> ${item.jobTitle}</p>
+        <p><strong>${am ? "ድርጅት" : "Organization"}:</strong> ${item.organization}</p>
+        <p><strong>${am ? "የሥራ ቦታ" : "Location"}:</strong> ${item.workLocation}</p>
+        <p><strong>${am ? "የጀመሩበት ቀን" : "Start Date"}:</strong> ${item.startDate}</p>
+        <p><strong>${am ? "የጨረሱበት ቀን" : "End Date"}:</strong> ${item.endDate}</p>
+        <p><strong>${am ? "ኃላፊነቶች" : "Responsibilities"}:</strong> ${item.responsibilities}</p>
+        <p><strong>${am ? "ስኬቶች" : "Achievements"}:</strong> ${item.achievements}</p>
       </div>
     `;
   });
 
   moduleContent.innerHTML = output;
-} 
-function saveEducation() {
+}  
+ function saveEducation() {
+
+  const am = document.getElementById("language").value === "am";
+
   const education = {
     level: document.getElementById("educationLevel").value,
     field: document.getElementById("fieldOfStudy").value,
@@ -1110,7 +1141,7 @@ function saveEducation() {
 
   if (!education.level || !education.field ||
       !education.institution || !education.graduationYear) {
-    alert("Please complete all fields.");
+    alert(am ? "እባክዎ ሁሉንም መስኮች ይሙሉ።" : "Please complete all fields.");
     return;
   }
 
@@ -1124,9 +1155,16 @@ function saveEducation() {
     JSON.stringify(educationList)
   );
 
-  alert("Education information saved successfully!");
-}  
-function viewEducation() {
+  alert(
+    am
+      ? "የትምህርት መረጃው በተሳካ ሁኔታ ተቀምጧል!"
+      : "Education information saved successfully!"
+  );
+} 
+  function viewEducation() {
+
+  const am = document.getElementById("language").value === "am";
+
   const educationList =
     JSON.parse(localStorage.getItem("educationHistory")) || [];
 
@@ -1134,26 +1172,28 @@ function viewEducation() {
     document.getElementById("moduleContent");
 
   if (educationList.length === 0) {
-    moduleContent.innerHTML = "<p>No education records found.</p>";
+    moduleContent.innerHTML =
+      `<p>${am ? "ምንም የትምህርት መዝገብ አልተገኘም።" : "No education records found."}</p>`;
     return;
   }
 
-  let output = "<h3>Saved Education Records</h3>";
+  let output = `<h3>${am ? "የተቀመጡ የትምህርት መዝገቦች" : "Saved Education Records"}</h3>`;
 
   educationList.forEach((item, index) => {
     output += `
       <div class="card">
-        <h4>Record ${index + 1}</h4>
-        <p><strong>Level:</strong> ${item.level}</p>
-        <p><strong>Field:</strong> ${item.field}</p>
-        <p><strong>Institution:</strong> ${item.institution}</p>
-        <p><strong>Graduation Year:</strong> ${item.graduationYear}</p>
+        <h4>${am ? "መዝገብ" : "Record"} ${index + 1}</h4>
+
+        <p><strong>${am ? "የትምህርት ደረጃ" : "Level"}:</strong> ${item.level}</p>
+        <p><strong>${am ? "የትምህርት ዘርፍ" : "Field"}:</strong> ${item.field}</p>
+        <p><strong>${am ? "ተቋም" : "Institution"}:</strong> ${item.institution}</p>
+        <p><strong>${am ? "የተመረቁበት ዓመት" : "Graduation Year"}:</strong> ${item.graduationYear}</p>
       </div>
     `;
   });
 
   moduleContent.innerHTML = output;
-}  
+}
  if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {
     navigator.serviceWorker.register("./sw.js")
