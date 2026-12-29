@@ -619,6 +619,61 @@ function openModule(name) {
       localStorage.setItem("futureCareerResult",
         JSON.stringify({education, interest, activity}));
     });
+   } else if (name === "AI Recommendations") {
+
+  moduleContent.innerHTML = `
+    <h3>AI Personal Recommendations</h3>
+    <p>Review your saved information and get simple suggestions.</p>
+
+    <button id="generateRecommendations">
+      Generate Recommendations
+    </button>
+
+    <div id="recommendationResult"></div>
+  `;
+
+  document.getElementById("generateRecommendations")
+    .addEventListener("click", function() {
+
+      let suggestions = [];
+
+      const career = localStorage.getItem("futureCareerResult");
+      const skills = localStorage.getItem("skillsAssessmentResult");
+      const education = localStorage.getItem("educationData");
+
+      if (career) {
+        const careerData = JSON.parse(career);
+        suggestions.push(
+          "Explore courses related to " + careerData.interest + "."
+        );
+        suggestions.push(
+          "Build practical experience through projects and activities."
+        );
+      }
+
+      if (skills) {
+        suggestions.push(
+          "Continue practising your skills and identify areas to improve."
+        );
+      }
+
+      if (education) {
+        suggestions.push(
+          "Create a regular learning plan to strengthen your knowledge."
+        );
+      }
+
+      if (suggestions.length === 0) {
+        suggestions.push(
+          "Complete your Personal Background, Education, and Skills sections first."
+        );
+      }
+
+      document.getElementById("recommendationResult").innerHTML =
+        "<h4>Your Recommendations</h4><ul>" +
+        suggestions.map(item => "<li>" + item + "</li>").join("") +
+        "</ul>";
+    }); 
 
 } else {
   moduleContent.innerHTML =
