@@ -365,12 +365,14 @@ if (name === "Personal Background") {
       <p id="careerMessage"></p>
     `;
 
-} else if (name === "Photo Recognition") {   
+} else if (name === "Photo Recognition") {
+
+  const am = document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>Photo Recognition</h3>
+    <h3>${am ? "የፎቶ ማወቂያ" : "Photo Recognition"}</h3>
 
-    <p>Select a photo to preview it.</p>
+    <p>${am ? "ፎቶ ለማሳየት ይምረጡ።" : "Select a photo to preview it."}</p>
 
     <input
       type="file"
@@ -387,56 +389,69 @@ if (name === "Personal Background") {
     >
 
     <p id="photoMessage"></p>
-  `; 
-  } else if (name === "IQ Test") {
+  `;
+
+} else if (name === "IQ Test") {
+
+  const am = document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>IQ Practice Test</h3>
-    <p>This is a practice quiz, not a scientific IQ measurement.</p>
+    <h3>${am ? "የIQ ልምምድ ፈተና" : "IQ Practice Test"}</h3>
+
+    <p>
+      ${am
+        ? "ይህ የልምምድ ፈተና ነው፤ ሳይንሳዊ የIQ መለኪያ አይደለም።"
+        : "This is a practice quiz, not a scientific IQ measurement."}
+    </p>
 
     <form id="iqForm">
 
-      <h4>1. What comes next? 2, 4, 6, 8, ...</h4>
+      <h4>1. ${am ? "ቀጣዩ ቁጥር ምንድን ነው? 2, 4, 6, 8, ..." : "What comes next? 2, 4, 6, 8, ..."}</h4>
       <select id="iq1" required>
-        <option value="">Select</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
         <option value="10">10</option>
         <option value="12">12</option>
         <option value="14">14</option>
       </select>
 
-      <h4>2. Which number is different?</h4>
+      <h4>2. ${am ? "ከሌሎቹ የተለየው የትኛው ቁጥር ነው?" : "Which number is different?"}</h4>
       <select id="iq2" required>
-        <option value="">Select</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
         <option value="3">3</option>
         <option value="6">6</option>
         <option value="11">11</option>
         <option value="12">12</option>
       </select>
 
-      <h4>3. Are all cats animals?</h4>
+      <h4>3. ${am ? "ሁሉም ድመቶች እንስሳት ናቸው?" : "Are all cats animals?"}</h4>
       <select id="iq3" required>
-        <option value="">Select</option>
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="Yes">${am ? "አዎ" : "Yes"}</option>
+        <option value="No">${am ? "አይ" : "No"}</option>
       </select>
 
-      <h4>4. What is 15 + 7?</h4>
+      <h4>4. ${am ? "15 + 7 ስንት ነው?" : "What is 15 + 7?"}</h4>
       <select id="iq4" required>
-        <option value="">Select</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
         <option value="20">20</option>
         <option value="22">22</option>
         <option value="24">24</option>
       </select>
 
-      <h4>5. Which number is largest?</h4>
+      <h4>5. ${am ? "ከሁሉም ትልቁ ቁጥር የትኛው ነው?" : "Which number is largest?"}</h4>
       <select id="iq5" required>
-        <option value="">Select</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
         <option value="0.5">0.5</option>
         <option value="0.75">0.75</option>
         <option value="0.9">0.9</option>
       </select>
 
-      <button type="submit">Submit Test</button>
+      <br><br>
+
+      <button type="submit">
+        ${am ? "ፈተናውን አስገባ" : "Submit Test"}
+      </button>
+
     </form>
 
     <div id="iqResult"></div>
@@ -444,6 +459,7 @@ if (name === "Personal Background") {
 
   document.getElementById("iqForm")
     .addEventListener("submit", function(event) {
+
       event.preventDefault();
 
       let score = 0;
@@ -454,18 +470,31 @@ if (name === "Personal Background") {
       if (document.getElementById("iq4").value === "22") score++;
       if (document.getElementById("iq5").value === "0.9") score++;
 
-      document.getElementById("iqResult").innerHTML =
-        "<h3>Your Score: " + score + " / 5</h3>" +
-        "<p>This is a practice score, not an actual IQ score.</p>";
+      document.getElementById("iqResult").innerHTML = `
+        <h3>${am ? "ውጤትህ" : "Your Score"}: ${score} / 5</h3>
+        <p>
+          ${am
+            ? "ይህ የልምምድ ውጤት ነው፤ ትክክለኛ የIQ ውጤት አይደለም።"
+            : "This is a practice score, not an actual IQ score."}
+        </p>
+      `;
 
       localStorage.setItem("iqTestResult", score);
-    });  
-  } else if (name === "Document Scanner") {
+    });
+
+}
+ } else if (name === "Document Scanner") {
+
+  const am = document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>Document Scanner</h3>
+    <h3>${am ? "የሰነድ ስካነር" : "Document Scanner"}</h3>
 
-    <p>Select a document image.</p>
+    <p>
+      ${am
+        ? "ለማሳየት የሰነድ ፎቶ ይምረጡ።"
+        : "Select a document image to preview it."}
+    </p>
 
     <input
       type="file"
@@ -482,81 +511,107 @@ if (name === "Personal Background") {
     >
 
     <p id="documentMessage"></p>
-  `;  
+  `; 
+  } else if (name === "Education Analysis") {
 
- } else if (name === "Education Analysis") { 
+  const am = document.getElementById("language").value === "am";
+
   moduleContent.innerHTML = `
-    <h3>Education Background</h3>
+    <h3>${am ? "የትምህርት ዳራ" : "Education Background"}</h3>
 
-    <label>Education Level</label>
-    <input id="educationLevel" type="text"
-      placeholder="Degree, Diploma, Certificate">
+    <label>${am ? "የትምህርት ደረጃ" : "Education Level"}</label>
+    <input
+      id="educationLevel"
+      type="text"
+      placeholder="${am ? "ዲግሪ፣ ዲፕሎማ፣ ሰርተፊኬት" : "Degree, Diploma, Certificate"}"
+    >
 
-    <label>Field of Study</label>
-    <input id="fieldOfStudy" type="text"
-      placeholder="e.g. Mechanical Engineering">
+    <br><br>
 
-    <label>Institution</label>
+    <label>${am ? "የትምህርት መስክ" : "Field of Study"}</label>
+    <input
+      id="fieldOfStudy"
+      type="text"
+      placeholder="${am ? "ለምሳሌ፦ ሜካኒካል ኢንጂነሪንግ" : "e.g. Mechanical Engineering"}"
+    >
+
+    <br><br>
+
+    <label>${am ? "የትምህርት ተቋም" : "Institution"}</label>
     <input id="institution" type="text">
 
-    <label>Graduation Year</label>
+    <br><br>
+
+    <label>${am ? "የተመረቁበት ዓመት" : "Graduation Year"}</label>
     <input id="graduationYear" type="number">
 
- <button onclick="saveEducation()">Save Education</button>
+    <br><br>
+
+    <button onclick="saveEducation()">
+      ${am ? "የትምህርት መረጃ አስቀምጥ" : "Save Education"}
+    </button>
+
+    <button onclick="viewEducation()">
+      ${am ? "የተቀመጠውን መረጃ አሳይ" : "View Saved Education"}
+    </button>
   `;
-} else if (name === "Skills Assessment") {   
+  } else if (name === "Skills Assessment") {
+
+  const am = document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>Skills Assessment</h3>
+    <h3>${am ? "የክህሎት ግምገማ" : "Skills Assessment"}</h3>
 
-    <p>Answer the following questions to assess your skills.</p>
+    <p>${am ? "ክህሎትህን ለመገምገም ጥያቄዎቹን መልስ።" : "Answer the following questions to assess your skills."}</p>
 
     <form id="skillsForm">
 
-      <h4>1. Which skill are you strongest in?</h4>
+      <h4>1. ${am ? "በየትኛው ክህሎት ጠንካራ ነህ?" : "Which skill are you strongest in?"}</h4>
       <select id="skill1" required>
-        <option value="">Select</option>
-        <option value="10">Communication</option>
-        <option value="10">Technical Skills</option>
-        <option value="10">Problem Solving</option>
-        <option value="10">Leadership</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="10">${am ? "ግንኙነት" : "Communication"}</option>
+        <option value="10">${am ? "ቴክኒካዊ ክህሎት" : "Technical Skills"}</option>
+        <option value="10">${am ? "ችግር መፍታት" : "Problem Solving"}</option>
+        <option value="10">${am ? "አመራር" : "Leadership"}</option>
       </select>
 
-      <h4>2. How do you solve difficult problems?</h4>
+      <h4>2. ${am ? "አስቸጋሪ ችግሮችን እንዴት ትፈታለህ?" : "How do you solve difficult problems?"}</h4>
       <select id="skill2" required>
-        <option value="">Select</option>
-        <option value="10">Analyze the problem carefully</option>
-        <option value="7">Ask others for advice</option>
-        <option value="5">Try different solutions</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="10">${am ? "ችግሩን በጥንቃቄ እመረምራለሁ" : "Analyze the problem carefully"}</option>
+        <option value="7">${am ? "ከሌሎች ምክር እጠይቃለሁ" : "Ask others for advice"}</option>
+        <option value="5">${am ? "የተለያዩ መፍትሔዎችን እሞክራለሁ" : "Try different solutions"}</option>
       </select>
 
-      <h4>3. How well do you work with others?</h4>
+      <h4>3. ${am ? "ከሌሎች ጋር በምን ያህል ጥሩ ሁኔታ ትሠራለህ?" : "How well do you work with others?"}</h4>
       <select id="skill3" required>
-        <option value="">Select</option>
-        <option value="10">Very well</option>
-        <option value="7">Moderately well</option>
-        <option value="4">I need improvement</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="10">${am ? "በጣም ጥሩ" : "Very well"}</option>
+        <option value="7">${am ? "በመጠኑ ጥሩ" : "Moderately well"}</option>
+        <option value="4">${am ? "ማሻሻል ያስፈልገኛል" : "I need improvement"}</option>
       </select>
 
-      <h4>4. How do you learn new skills?</h4>
+      <h4>4. ${am ? "አዳዲስ ክህሎቶችን እንዴት ትማራለህ?" : "How do you learn new skills?"}</h4>
       <select id="skill4" required>
-        <option value="">Select</option>
-        <option value="10">Practice and research</option>
-        <option value="7">Learning from others</option>
-        <option value="5">Reading books</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="10">${am ? "በልምምድና በምርምር" : "Practice and research"}</option>
+        <option value="7">${am ? "ከሌሎች በመማር" : "Learning from others"}</option>
+        <option value="5">${am ? "መጻሕፍትን በማንበብ" : "Reading books"}</option>
       </select>
 
-      <h4>5. How do you manage your time?</h4>
+      <h4>5. ${am ? "ጊዜህን እንዴት ታስተዳድራለህ?" : "How do you manage your time?"}</h4>
       <select id="skill5" required>
-        <option value="">Select</option>
-        <option value="10">I plan my activities</option>
-        <option value="7">I use a daily schedule</option>
-        <option value="4">I need improvement</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="10">${am ? "ተግባሮቼን አቅዳለሁ" : "I plan my activities"}</option>
+        <option value="7">${am ? "የዕለት መርሃ ግብር እጠቀማለሁ" : "I use a daily schedule"}</option>
+        <option value="4">${am ? "ማሻሻል ያስፈልገኛል" : "I need improvement"}</option>
       </select>
 
       <br><br>
 
-      <button type="submit">Calculate My Skills</button>
+      <button type="submit">
+        ${am ? "የክህሎት ውጤቴን አስላ" : "Calculate My Skills"}
+      </button>
 
     </form>
 
@@ -571,9 +626,7 @@ if (name === "Personal Background") {
       let total = 0;
 
       for (let i = 1; i <= 5; i++) {
-        total += Number(
-          document.getElementById("skill" + i).value
-        );
+        total += Number(document.getElementById("skill" + i).value);
       }
 
       const percentage = total / 50 * 100;
@@ -581,11 +634,11 @@ if (name === "Personal Background") {
       let level = "";
 
       if (percentage >= 80) {
-        level = "Strong Skills";
+        level = am ? "ጠንካራ ክህሎቶች" : "Strong Skills";
       } else if (percentage >= 60) {
-        level = "Developing Skills";
+        level = am ? "በማደግ ላይ ያሉ ክህሎቶች" : "Developing Skills";
       } else {
-        level = "Needs More Practice";
+        level = am ? "ተጨማሪ ልምምድ ያስፈልጋል" : "Needs More Practice";
       }
 
       const result = {
@@ -594,60 +647,64 @@ if (name === "Personal Background") {
         date: new Date().toLocaleDateString()
       };
 
-      localStorage.setItem(
-        "skillsAssessment",
-        JSON.stringify(result)
-      );
+      localStorage.setItem("skillsAssessment", JSON.stringify(result));
 
       document.getElementById("skillsResult").innerHTML = `
         <div class="card">
-          <h3>Assessment Result</h3>
+          <h3>${am ? "የግምገማ ውጤት" : "Assessment Result"}</h3>
           <h2>${percentage}%</h2>
-          <p>Skill Level: ${level}</p>
-          <p>Assessment completed successfully!</p>
+          <p>${am ? "የክህሎት ደረጃ" : "Skill Level"}: ${level}</p>
+          <p>${am ? "ግምገማው በተሳካ ሁኔታ ተጠናቋል።" : "Assessment completed successfully!"}</p>
         </div>
       `;
     });
-    } else if (name === "Future Career") {
+} else if (name === "Future Career") {
+
+  const am = document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>Future Career Guidance</h3>
+    <h3>${am ? "የወደፊት ሙያ መመሪያ" : "Future Career Guidance"}</h3>
 
-    <p>Answer the questions to explore possible career paths.</p>
+    <p>${am ? "የሚከተሉትን ጥያቄዎች በመመለስ ሊስማሙህ የሚችሉ የሙያ መስኮችን ተመልከት።" : "Answer the questions to explore possible career paths."}</p>
 
     <form id="careerForm">
 
-      <h4>1. What is your education level?</h4>
+      <h4>1. ${am ? "የትምህርት ደረጃህ ምንድን ነው?" : "What is your education level?"}</h4>
       <select id="careerEducation" required>
-        <option value="">Select</option>
-        <option>High School</option>
-        <option>Diploma</option>
-        <option>Bachelor Degree</option>
-        <option>Master Degree</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="High School">${am ? "ሁለተኛ ደረጃ" : "High School"}</option>
+        <option value="Diploma">${am ? "ዲፕሎማ" : "Diploma"}</option>
+        <option value="Bachelor Degree">${am ? "የመጀመሪያ ዲግሪ" : "Bachelor Degree"}</option>
+        <option value="Master Degree">${am ? "ማስተርስ ዲግሪ" : "Master Degree"}</option>
       </select>
 
-      <h4>2. Which field interests you most?</h4>
+      <h4>2. ${am ? "የትኛው የትምህርት መስክ ይስብሃል?" : "Which field interests you most?"}</h4>
       <select id="careerInterest" required>
-        <option value="">Select</option>
-        <option>Engineering</option>
-        <option>Education</option>
-        <option>Information Technology</option>
-        <option>Business</option>
-        <option>Health Science</option>
-        <option>Agriculture</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="Engineering">${am ? "ኢንጂነሪንግ" : "Engineering"}</option>
+        <option value="Education">${am ? "ትምህርት" : "Education"}</option>
+        <option value="Information Technology">${am ? "ኢንፎርሜሽን ቴክኖሎጂ" : "Information Technology"}</option>
+        <option value="Business">${am ? "ንግድ" : "Business"}</option>
+        <option value="Health Science">${am ? "የጤና ሳይንስ" : "Health Science"}</option>
+        <option value="Agriculture">${am ? "ግብርና" : "Agriculture"}</option>
       </select>
 
-      <h4>3. What do you enjoy doing?</h4>
+      <h4>3. ${am ? "ምን ማድረግ ያስደስትሃል?" : "What do you enjoy doing?"}</h4>
       <select id="careerActivity" required>
-        <option value="">Select</option>
-        <option>Solving problems</option>
-        <option>Teaching others</option>
-        <option>Working with technology</option>
-        <option>Managing projects</option>
-        <option>Working with nature</option>
+        <option value="">${am ? "ይምረጡ" : "Select"}</option>
+        <option value="Solving problems">${am ? "ችግሮችን መፍታት" : "Solving problems"}</option>
+        <option value="Teaching others">${am ? "ሌሎችን ማስተማር" : "Teaching others"}</option>
+        <option value="Working with technology">${am ? "ከቴክኖሎጂ ጋር መሥራት" : "Working with technology"}</option>
+        <option value="Managing projects">${am ? "ፕሮጀክቶችን ማስተዳደር" : "Managing projects"}</option>
+        <option value="Working with nature">${am ? "ከተፈጥሮ ጋር መሥራት" : "Working with nature"}</option>
       </select>
 
-      <button type="submit">Get Career Guidance</button>
+      <br><br>
+
+      <button type="submit">
+        ${am ? "የሙያ መመሪያ አግኝ" : "Get Career Guidance"}
+      </button>
+
     </form>
 
     <div id="careerResult"></div>
@@ -655,30 +712,41 @@ if (name === "Personal Background") {
 
   document.getElementById("careerForm")
     .addEventListener("submit", function(event) {
+
       event.preventDefault();
 
       const education = document.getElementById("careerEducation").value;
       const interest = document.getElementById("careerInterest").value;
       const activity = document.getElementById("careerActivity").value;
 
-      document.getElementById("careerResult").innerHTML =
-        "<h3>Career Exploration Result</h3>" +
-        "<p>Education: " + education + "</p>" +
-        "<p>Interest: " + interest + "</p>" +
-        "<p>Preferred activity: " + activity + "</p>" +
-        "<p>Explore training, courses, and career opportunities in your selected field.</p>";
+      document.getElementById("careerResult").innerHTML = `
+        <h3>${am ? "የሙያ ፍለጋ ውጤት" : "Career Exploration Result"}</h3>
+        <p>${am ? "የትምህርት ደረጃ" : "Education"}: ${am ? document.getElementById("careerEducation").selectedOptions[0].text : education}</p>
+        <p>${am ? "የፍላጎት መስክ" : "Interest"}: ${am ? document.getElementById("careerInterest").selectedOptions[0].text : interest}</p>
+        <p>${am ? "የሚመርጠው ተግባር" : "Preferred activity"}: ${am ? document.getElementById("careerActivity").selectedOptions[0].text : activity}</p>
+        <p>${am ? "በመረጥከው መስክ ውስጥ የሥልጠና፣ የኮርስ እና የሙያ ዕድሎችን ፈልግ።" : "Explore training, courses, and career opportunities in your selected field."}</p>
+      `;
 
-      localStorage.setItem("futureCareerResult",
-        JSON.stringify({education, interest, activity}));
+      localStorage.setItem(
+        "futureCareerResult",
+        JSON.stringify({education, interest, activity})
+      );
     });
-   } else if (name === "AI Recommendations") {
+    } else if (name === "AI Recommendations") {
+
+  const am = document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>AI Personal Recommendations</h3>
-    <p>Review your saved information and get simple suggestions.</p>
+    <h3>${am ? "የግል ምክሮች" : "AI Personal Recommendations"}</h3>
+
+    <p>
+      ${am
+        ? "የተቀመጡ መረጃዎችህን በመመርመር ቀላል ምክሮችን አግኝ።"
+        : "Review your saved information and get simple suggestions."}
+    </p>
 
     <button id="generateRecommendations">
-      Generate Recommendations
+      ${am ? "ምክሮችን አውጣ" : "Generate Recommendations"}
     </button>
 
     <div id="recommendationResult"></div>
@@ -690,51 +758,69 @@ if (name === "Personal Background") {
       let suggestions = [];
 
       const career = localStorage.getItem("futureCareerResult");
-      const skills = localStorage.getItem("skillsAssessmentResult");
-      const education = localStorage.getItem("educationData");
+      const skills = localStorage.getItem("skillsAssessment");
+      const education = localStorage.getItem("educationHistory");
 
       if (career) {
         const careerData = JSON.parse(career);
+
         suggestions.push(
-          "Explore courses related to " + careerData.interest + "."
+          am
+            ? careerData.interest + " ጋር የተያያዙ ኮርሶችን ተማር።"
+            : "Explore courses related to " + careerData.interest + "."
         );
+
         suggestions.push(
-          "Build practical experience through projects and activities."
+          am
+            ? "በፕሮጀክቶችና በተግባራዊ ሥራዎች ልምድ አዳብር።"
+            : "Build practical experience through projects and activities."
         );
       }
 
       if (skills) {
         suggestions.push(
-          "Continue practising your skills and identify areas to improve."
+          am
+            ? "ክህሎቶችህን በተከታታይ ተለማመድ፤ ማሻሻል ያለብህንም መስክ ለይ።"
+            : "Continue practising your skills and identify areas to improve."
         );
       }
 
-      if (education) {
+      if (education && JSON.parse(education).length > 0) {
         suggestions.push(
-          "Create a regular learning plan to strengthen your knowledge."
+          am
+            ? "እውቀትህን ለማጠናከር መደበኛ የትምህርት ዕቅድ አዘጋጅ።"
+            : "Create a regular learning plan to strengthen your knowledge."
         );
       }
 
       if (suggestions.length === 0) {
         suggestions.push(
-          "Complete your Personal Background, Education, and Skills sections first."
+          am
+            ? "መጀመሪያ የግል ታሪክ፣ ትምህርት እና ክህሎት መረጃዎችን አስገባ።"
+            : "Complete your Personal Background, Education, and Skills sections first."
         );
       }
 
       document.getElementById("recommendationResult").innerHTML =
-        "<h4>Your Recommendations</h4><ul>" +
-        suggestions.map(item => "<li>" + item + "</li>").join("") +
+        `<h4>${am ? "የእርስዎ ምክሮች" : "Your Recommendations"}</h4><ul>` +
+        suggestions.map(item => `<li>${item}</li>`).join("") +
         "</ul>";
     });
-   } else if (name === "PDF Reports") {
+  } else if (name === "PDF Reports") {
+
+  const am = document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>Personal Analysis Report</h3>
+    <h3>${am ? "የግል ትንተና ሪፖርት" : "Personal Analysis Report"}</h3>
 
-    <p>Generate a report from your saved information.</p>
+    <p>
+      ${am
+        ? "ከተቀመጡ መረጃዎችህ ሪፖርት አዘጋጅ።"
+        : "Generate a report from your saved information."}
+    </p>
 
     <button id="generatePDF">
-      Download PDF Report
+      ${am ? "የPDF ሪፖርት አውርድ" : "Download PDF Report"}
     </button>
 
     <div id="pdfStatus"></div>
@@ -746,39 +832,41 @@ if (name === "Personal Background") {
       const career = localStorage.getItem("futureCareerResult");
       const iq = localStorage.getItem("iqTestResult");
 
-      let report = `
-        PERSONAL ANALYSIS REPORT
+      const report = `
+${am ? "የግል ትንተና ሪፖርት" : "PERSONAL ANALYSIS REPORT"}
 
-        Date: ${new Date().toLocaleDateString()}
+${am ? "ቀን" : "Date"}: ${new Date().toLocaleDateString()}
 
-        FUTURE CAREER:
-        ${career || "No career information saved"}
+${am ? "የወደፊት ሙያ" : "FUTURE CAREER"}:
+${career || (am ? "ምንም የሙያ መረጃ አልተቀመጠም" : "No career information saved")}
 
-        IQ PRACTICE TEST:
-        ${iq ? iq + " out of 5" : "Not completed"}
+${am ? "የIQ ልምምድ ፈተና" : "IQ PRACTICE TEST"}:
+${iq ? iq + " / 5" : (am ? "አልተጠናቀቀም" : "Not completed")}
 
-        NOTE:
-        This report is for personal learning and planning.
-        The practice test is not a scientific IQ measurement.
+${am ? "ማስታወሻ" : "NOTE"}:
+${am
+  ? "ይህ ሪፖርት ለግል ትምህርትና ዕቅድ ነው። የልምምድ ፈተናው ሳይንሳዊ የIQ መለኪያ አይደለም።"
+  : "This report is for personal learning and planning. The practice test is not a scientific IQ measurement."}
       `;
 
       const printWindow = window.open("", "_blank");
 
       if (!printWindow) {
         document.getElementById("pdfStatus").textContent =
-          "Please allow pop-ups to print your report.";
+          am
+            ? "ሪፖርቱን ለማተም Pop-up እንዲከፈት ፍቀድ።"
+            : "Please allow pop-ups to print your report.";
         return;
       }
 
       printWindow.document.write(`
         <html>
         <head>
-          <title>Personal Analysis Report</title>
+          <meta charset="UTF-8">
+          <title>${am ? "የግል ሪፖርት" : "Personal Analysis Report"}</title>
         </head>
         <body>
-          <pre style="font-size:16px; white-space:pre-wrap;">
-            ${report}
-          </pre>
+          <pre style="font-size:16px; white-space:pre-wrap; font-family:Arial,sans-serif;">${report}</pre>
           <script>
             window.onload = function() {
               window.print();
@@ -789,8 +877,7 @@ if (name === "Personal Background") {
       `);
 
       printWindow.document.close();
-    }); 
-
+    });  
 } else {
   moduleContent.innerHTML =
     "<p>Welcome to " + name + " module.</p>" +
