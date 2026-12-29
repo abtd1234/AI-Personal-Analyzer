@@ -556,6 +556,69 @@ function openModule(name) {
         </div>
       `;
     });
+    } else if (name === "Future Career") {
+
+  moduleContent.innerHTML = `
+    <h3>Future Career Guidance</h3>
+
+    <p>Answer the questions to explore possible career paths.</p>
+
+    <form id="careerForm">
+
+      <h4>1. What is your education level?</h4>
+      <select id="careerEducation" required>
+        <option value="">Select</option>
+        <option>High School</option>
+        <option>Diploma</option>
+        <option>Bachelor Degree</option>
+        <option>Master Degree</option>
+      </select>
+
+      <h4>2. Which field interests you most?</h4>
+      <select id="careerInterest" required>
+        <option value="">Select</option>
+        <option>Engineering</option>
+        <option>Education</option>
+        <option>Information Technology</option>
+        <option>Business</option>
+        <option>Health Science</option>
+        <option>Agriculture</option>
+      </select>
+
+      <h4>3. What do you enjoy doing?</h4>
+      <select id="careerActivity" required>
+        <option value="">Select</option>
+        <option>Solving problems</option>
+        <option>Teaching others</option>
+        <option>Working with technology</option>
+        <option>Managing projects</option>
+        <option>Working with nature</option>
+      </select>
+
+      <button type="submit">Get Career Guidance</button>
+    </form>
+
+    <div id="careerResult"></div>
+  `;
+
+  document.getElementById("careerForm")
+    .addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const education = document.getElementById("careerEducation").value;
+      const interest = document.getElementById("careerInterest").value;
+      const activity = document.getElementById("careerActivity").value;
+
+      document.getElementById("careerResult").innerHTML =
+        "<h3>Career Exploration Result</h3>" +
+        "<p>Education: " + education + "</p>" +
+        "<p>Interest: " + interest + "</p>" +
+        "<p>Preferred activity: " + activity + "</p>" +
+        "<p>Explore training, courses, and career opportunities in your selected field.</p>";
+
+      localStorage.setItem("futureCareerResult",
+        JSON.stringify({education, interest, activity}));
+    });
 
 } else {
   moduleContent.innerHTML =
