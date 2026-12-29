@@ -673,6 +673,70 @@ function openModule(name) {
         "<h4>Your Recommendations</h4><ul>" +
         suggestions.map(item => "<li>" + item + "</li>").join("") +
         "</ul>";
+    });
+   } else if (name === "PDF Reports") {
+
+  moduleContent.innerHTML = `
+    <h3>Personal Analysis Report</h3>
+
+    <p>Generate a report from your saved information.</p>
+
+    <button id="generatePDF">
+      Download PDF Report
+    </button>
+
+    <div id="pdfStatus"></div>
+  `;
+
+  document.getElementById("generatePDF")
+    .addEventListener("click", function() {
+
+      const career = localStorage.getItem("futureCareerResult");
+      const iq = localStorage.getItem("iqTestResult");
+
+      let report = `
+        PERSONAL ANALYSIS REPORT
+
+        Date: ${new Date().toLocaleDateString()}
+
+        FUTURE CAREER:
+        ${career || "No career information saved"}
+
+        IQ PRACTICE TEST:
+        ${iq ? iq + " out of 5" : "Not completed"}
+
+        NOTE:
+        This report is for personal learning and planning.
+        The practice test is not a scientific IQ measurement.
+      `;
+
+      const printWindow = window.open("", "_blank");
+
+      if (!printWindow) {
+        document.getElementById("pdfStatus").textContent =
+          "Please allow pop-ups to print your report.";
+        return;
+      }
+
+      printWindow.document.write(`
+        <html>
+        <head>
+          <title>Personal Analysis Report</title>
+        </head>
+        <body>
+          <pre style="font-size:16px; white-space:pre-wrap;">
+            ${report}
+          </pre>
+          <script>
+            window.onload = function() {
+              window.print();
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+
+      printWindow.document.close();
     }); 
 
 } else {
