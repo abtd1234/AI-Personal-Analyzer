@@ -246,61 +246,68 @@ function openModule(name) {
   modulePage.style.display = "block";
   moduleTitle.textContent = name;
 
-  if (name === "Personal Background") {
+if (name === "Personal Background") {
 
-    moduleContent.innerHTML = `
-      <h3>Personal Information</h3>
+  const am = document.getElementById("language").value === "am";
 
-      <label>Full Name</label>
-      <input id="fullName" type="text">
+  moduleContent.innerHTML = `
+    <h3>${am ? "የግል መረጃ" : "Personal Information"}</h3>
 
-      <br><br>
+    <label>${am ? "ሙሉ ስም" : "Full Name"}</label>
+    <input id="fullName" type="text">
 
-      <label>Date of Birth</label>
-      <input id="birthDate" type="date">
+    <br><br>
 
-      <br><br>
+    <label>${am ? "የትውልድ ቀን" : "Date of Birth"}</label>
+    <input id="birthDate" type="date">
 
-      <label>Place of Birth</label>
-      <input id="birthPlace" type="text">
+    <br><br>
 
-      <br><br>
+    <label>${am ? "የትውልድ ቦታ" : "Place of Birth"}</label>
+    <input id="birthPlace" type="text">
 
-      <label>Nationality</label>
-      <input id="nationality" type="text">
+    <br><br>
 
-      <br><br>
+    <label>${am ? "ዜግነት" : "Nationality"}</label>
+    <input id="nationality" type="text">
 
-      <label>Education Level</label>
-      <select id="education">
-        <option value="">Select Education</option>
-        <option>Primary School</option>
-        <option>Secondary School</option>
-        <option>Diploma</option>
-        <option>Bachelor Degree</option>
-        <option>Master Degree</option>
-        <option>PhD</option>
-      </select>
+    <br><br>
 
-      <br><br>
+    <label>${am ? "የትምህርት ደረጃ" : "Education Level"}</label>
+    <select id="education">
+      <option value="">${am ? "የትምህርት ደረጃ ይምረጡ" : "Select Education"}</option>
+      <option>${am ? "የመጀመሪያ ደረጃ" : "Primary School"}</option>
+      <option>${am ? "ሁለተኛ ደረጃ" : "Secondary School"}</option>
+      <option>Diploma</option>
+      <option>${am ? "የመጀመሪያ ዲግሪ" : "Bachelor Degree"}</option>
+      <option>${am ? "ሁለተኛ ዲግሪ" : "Master Degree"}</option>
+      <option>PhD</option>
+    </select>
 
-      <label>Work Experience</label>
-      <textarea id="experience"></textarea>
+    <br><br>
 
-      <br><br>
+    <label>${am ? "የሥራ ልምድ" : "Work Experience"}</label>
+    <textarea id="experience"></textarea>
 
-      <label>Skills</label>
-      <textarea id="skills"></textarea>
+    <br><br>
 
-      <br><br>
+    <label>${am ? "ክህሎቶች" : "Skills"}</label>
+    <textarea id="skills"></textarea>
 
-      <button onclick="savePersonalInfo()">Save Information</button>
-      <button onclick="viewPersonalInfo()">View Saved Personal Information</button>
+    <br><br>
 
-      <p id="saveMessage"></p>
-    `;
+    <button onclick="savePersonalInfo()">
+      ${am ? "መረጃውን አስቀምጥ" : "Save Information"}
+    </button>
 
-  } else if (name === "Career History") {
+    <button onclick="viewPersonalInfo()">
+      ${am ? "የተቀመጠውን መረጃ አሳይ" : "View Saved Personal Information"}
+    </button>
+
+    <p id="saveMessage"></p>
+  `;
+
+} else if (name === "Career History") {
 
     moduleContent.innerHTML = `
       <h3>Career History</h3>
