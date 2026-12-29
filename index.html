@@ -202,6 +202,40 @@ function changeLanguage() {
     document.getElementById("modulesTitle").textContent =
       "AI Analysis Modules";
   }
+  const moduleButtons = document.querySelectorAll(".menu button");
+
+  const englishNames = [
+    "Personal Background",
+    "Career History",
+    "Education Analysis",
+    "Photo Recognition",
+    "Document Scanner",
+    "IQ Test",
+    "Skills Assessment",
+    "Future Career",
+    "AI Recommendations",
+    "PDF Reports"
+  ];
+
+  const amharicNames = [
+    "የግል ታሪክ",
+    "የሥራ ታሪክ",
+    "የትምህርት ትንተና",
+    "የፎቶ ማወቂያ",
+    "የሰነድ ስካነር",
+    "የIQ ፈተና",
+    "የክህሎት ግምገማ",
+    "የወደፊት ሙያ",
+    "የAI ምክሮች",
+    "የPDF ሪፖርቶች"
+  ];
+
+  moduleButtons.forEach((button, index) => {
+    button.textContent =
+      language === "am"
+        ? amharicNames[index]
+        : englishNames[index];
+  });
 }
 function openModule(name) {
 
