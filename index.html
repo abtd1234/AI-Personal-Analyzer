@@ -181,6 +181,18 @@
 </footer>
 
 <script>
+ function safeText(value) {
+  if (value === null || value === undefined) {
+    return "";
+  }
+
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+} 
 function changeLanguage() {
 
   const language = document.getElementById("language").value;
@@ -1697,18 +1709,31 @@ function goHome() {
 if (typeof currentModule !== "undefined" && currentModule) {
   openModule(currentModule);
 }  
-function updateDashboard() {
+ function updateDashboard() {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
+
+  function getStoredData(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+
+      return value ? JSON.parse(value) : fallback;
+
+    } catch (error) {
+      console.error("Invalid stored data:", key);
+      return fallback;
+    }
+  }
 
   const person =
-    JSON.parse(localStorage.getItem("personalInfo"));
+    getStoredData("personalInfo", null);
 
   const careers =
-    JSON.parse(localStorage.getItem("careerHistory")) || [];
+    getStoredData("careerHistory", []);
 
   const education =
-    JSON.parse(localStorage.getItem("educationHistory")) || [];
+    getStoredData("educationHistory", []);
 
   document.getElementById("personalStatus").textContent =
     person
@@ -1716,15 +1741,15 @@ function updateDashboard() {
       : (am ? "አልተቀመጠም" : "Not Saved");
 
   document.getElementById("careerCount").textContent =
-    careers.length;
+    Array.isArray(careers) ? careers.length : 0;
 
   document.getElementById("educationCount").textContent =
-    education.length;
-}  
-
+    Array.isArray(education) ? education.length : 0;
+} 
 function savePersonalInfo() {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
 
   const person = {
     fullName: document.getElementById("fullName").value.trim(),
@@ -1737,49 +1762,80 @@ function savePersonalInfo() {
   };
 
   if (!person.fullName) {
-    alert(am ? "እባክዎ ሙሉ ስም ያስገቡ።" : "Please enter the person's name.");
+    alert(
+      am
+        ? "እባክዎ ሙሉ ስም ያስገቡ።"
+        : "Please enter the person's name."
+    );
     return;
   }
 
   try {
-    localStorage.setItem("personalInfo", JSON.stringify(person));
+
+    localStorage.setItem(
+      "personalInfo",
+      JSON.stringify(person)
+    );
 
     document.getElementById("saveMessage").textContent =
-      am ? "መረጃው በተሳካ ሁኔታ ተቀምጧል!" : "Information saved successfully!";
+      am
+        ? "መረጃው በተሳካ ሁኔታ ተቀምጧል!"
+        : "Information saved successfully!";
+
+    updateDashboard();
 
   } catch (error) {
-    alert(am ? "መረጃውን ማስቀመጥ አልተቻለም።" : "Could not save information.");
+
+    alert(
+      am
+        ? "መረጃውን ማስቀመጥ አልተቻለም።"
+        : "Could not save information."
+    );
   }
 }
 
+
 function viewPersonalInfo() {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
 
   let person;
 
   try {
-    person = JSON.parse(localStorage.getItem("personalInfo"));
+
+    person = JSON.parse(
+      localStorage.getItem("personalInfo")
+    );
+
   } catch (error) {
+
     person = null;
   }
 
-  const moduleContent = document.getElementById("moduleContent");
+  const moduleContent =
+    document.getElementById("moduleContent");
 
-  if (!person) {
+  if (
+    !person ||
+    typeof person !== "object" ||
+    Array.isArray(person)
+  ) {
+
     moduleContent.textContent =
-      am ? "ምንም የግል መረጃ አልተገኘም።" : "No personal information found.";
+      am
+        ? "ምንም የግል መረጃ አልተገኘም።"
+        : "No personal information found.";
+
     return;
   }
 
-  const safeText = (value) => {
-    const p = document.createElement("p");
-    p.textContent = value || "-";
-    return p;
-  };
-
   moduleContent.innerHTML = `
-    <h3>${am ? "የተቀመጠ የግል መረጃ" : "Saved Personal Information"}</h3>
+    <h3>
+      ${am
+        ? "የተቀመጠ የግል መረጃ"
+        : "Saved Personal Information"}
+    </h3>
   `;
 
   const labels = [
@@ -1793,13 +1849,19 @@ function viewPersonalInfo() {
   ];
 
   labels.forEach(([label, value]) => {
-    const p = safeText(label + ": " + value);
+
+    const p = document.createElement("p");
+
+    p.textContent =
+      label + ": " + (value || "-");
+
     moduleContent.appendChild(p);
   });
 }
 function saveCareer() {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
 
   const career = {
     jobTitle: document.getElementById("jobTitle").value.trim(),
@@ -1816,14 +1878,21 @@ function saveCareer() {
     return;
   }
 
-  if (career.startDate && career.endDate &&
-      career.endDate < career.startDate) {
-    alert(am ? "የሥራ መጨረሻ ቀን ከመጀመሪያ ቀን በፊት መሆን አይችልም።"
-      : "End date cannot be before start date.");
+  if (
+    career.startDate &&
+    career.endDate &&
+    career.endDate < career.startDate
+  ) {
+    alert(
+      am
+        ? "የሥራ መጨረሻ ቀን ከመጀመሪያ ቀን በፊት መሆን አይችልም።"
+        : "End date cannot be before start date."
+    );
     return;
   }
 
   try {
+
     let careers = JSON.parse(
       localStorage.getItem("careerHistory") || "[]"
     );
@@ -1834,26 +1903,41 @@ function saveCareer() {
 
     careers.push(career);
 
-    localStorage.setItem("careerHistory", JSON.stringify(careers));
+    localStorage.setItem(
+      "careerHistory",
+      JSON.stringify(careers)
+    );
 
     document.getElementById("careerMessage").textContent =
-      am ? "የሥራ መረጃው በተሳካ ሁኔታ ተቀምጧል!"
-         : "Career information saved successfully!";
+      am
+        ? "የሥራ መረጃው በተሳካ ሁኔታ ተቀምጧል!"
+        : "Career information saved successfully!";
+
+    updateDashboard();
 
   } catch (error) {
-    alert(am ? "መረጃውን ማስቀመጥ አልተቻለም።"
-      : "Could not save career information.");
+
+    alert(
+      am
+        ? "መረጃውን ማስቀመጥ አልተቻለም።"
+        : "Could not save career information."
+    );
   }
 }
 
+
 function viewCareer() {
 
-  const am = document.getElementById("language").value === "am";
-  const moduleContent = document.getElementById("moduleContent");
+  const am =
+    document.getElementById("language").value === "am";
+
+  const moduleContent =
+    document.getElementById("moduleContent");
 
   let careers = [];
 
   try {
+
     careers = JSON.parse(
       localStorage.getItem("careerHistory") || "[]"
     );
@@ -1861,23 +1945,29 @@ function viewCareer() {
     if (!Array.isArray(careers)) {
       careers = [];
     }
+
   } catch (error) {
+
     careers = [];
   }
 
   moduleContent.innerHTML = "";
 
   const heading = document.createElement("h3");
+
   heading.textContent =
     am ? "የተቀመጡ የሥራ ታሪኮች" : "Saved Career History";
 
   moduleContent.appendChild(heading);
 
   if (careers.length === 0) {
+
     const message = document.createElement("p");
+
     message.textContent =
-      am ? "ምንም የሥራ መዝገብ አልተገኘም።"
-         : "No career records found.";
+      am
+        ? "ምንም የሥራ መዝገብ አልተገኘም።"
+        : "No career records found.";
 
     moduleContent.appendChild(message);
     return;
@@ -1885,12 +1975,18 @@ function viewCareer() {
 
   careers.forEach((item, index) => {
 
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      return;
+    }
+
     const card = document.createElement("div");
     card.className = "card";
 
     const title = document.createElement("h4");
+
     title.textContent =
-      (am ? "የሥራ መዝገብ " : "Career Record ") + (index + 1);
+      (am ? "የሥራ መዝገብ " : "Career Record ") +
+      (index + 1);
 
     card.appendChild(title);
 
@@ -1905,17 +2001,25 @@ function viewCareer() {
     ];
 
     fields.forEach(([label, value]) => {
+
       const p = document.createElement("p");
-      p.textContent = label + ": " + (value || "-");
+
+      p.textContent =
+        label + ": " +
+        (typeof value === "string" && value.trim()
+          ? value
+          : "-");
+
       card.appendChild(p);
     });
 
     moduleContent.appendChild(card);
   });
-} 
+}  
 function saveEducation() {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
 
   const education = {
     level: document.getElementById("educationLevel").value.trim(),
@@ -1924,18 +2028,37 @@ function saveEducation() {
     graduationYear: document.getElementById("graduationYear").value.trim()
   };
 
-  if (!education.level || !education.field ||
-      !education.institution || !education.graduationYear) {
-    alert(am ? "እባክዎ ሁሉንም መስኮች ይሙሉ።" : "Please complete all fields.");
+  if (
+    !education.level ||
+    !education.field ||
+    !education.institution ||
+    !education.graduationYear
+  ) {
+    alert(
+      am
+        ? "እባክዎ ሁሉንም መስኮች ይሙሉ።"
+        : "Please complete all fields."
+    );
     return;
   }
 
-  if (!/^\d{4}$/.test(education.graduationYear)) {
-    alert(am ? "ትክክለኛ የምረቃ ዓመት ያስገቡ።" : "Enter a valid graduation year.");
+  const currentYear = new Date().getFullYear();
+
+  if (
+    !/^\d{4}$/.test(education.graduationYear) ||
+    Number(education.graduationYear) < 1900 ||
+    Number(education.graduationYear) > currentYear + 10
+  ) {
+    alert(
+      am
+        ? "ትክክለኛ የምረቃ ዓመት ያስገቡ።"
+        : "Enter a valid graduation year."
+    );
     return;
   }
 
   try {
+
     let educationList = JSON.parse(
       localStorage.getItem("educationHistory") || "[]"
     );
@@ -1951,25 +2074,36 @@ function saveEducation() {
       JSON.stringify(educationList)
     );
 
-    alert(am
-      ? "የትምህርት መረጃው በተሳካ ሁኔታ ተቀምጧል!"
-      : "Education information saved successfully!"
-    );
+    document.getElementById("educationMessage").textContent =
+      am
+        ? "የትምህርት መረጃው በተሳካ ሁኔታ ተቀምጧል!"
+        : "Education information saved successfully!";
+
+    updateDashboard();
 
   } catch (error) {
-    alert(am ? "መረጃውን ማስቀመጥ አልተቻለም።"
-      : "Could not save education information.");
+
+    alert(
+      am
+        ? "መረጃውን ማስቀመጥ አልተቻለም።"
+        : "Could not save education information."
+    );
   }
 }
 
+
 function viewEducation() {
 
-  const am = document.getElementById("language").value === "am";
-  const moduleContent = document.getElementById("moduleContent");
+  const am =
+    document.getElementById("language").value === "am";
+
+  const moduleContent =
+    document.getElementById("moduleContent");
 
   let educationList = [];
 
   try {
+
     educationList = JSON.parse(
       localStorage.getItem("educationHistory") || "[]"
     );
@@ -1977,23 +2111,31 @@ function viewEducation() {
     if (!Array.isArray(educationList)) {
       educationList = [];
     }
+
   } catch (error) {
+
     educationList = [];
   }
 
   moduleContent.innerHTML = "";
 
   const heading = document.createElement("h3");
+
   heading.textContent =
-    am ? "የተቀመጡ የትምህርት መዝገቦች" : "Saved Education Records";
+    am
+      ? "የተቀመጡ የትምህርት መዝገቦች"
+      : "Saved Education Records";
 
   moduleContent.appendChild(heading);
 
   if (educationList.length === 0) {
+
     const message = document.createElement("p");
+
     message.textContent =
-      am ? "ምንም የትምህርት መዝገብ አልተገኘም።"
-         : "No education records found.";
+      am
+        ? "ምንም የትምህርት መዝገብ አልተገኘም።"
+        : "No education records found.";
 
     moduleContent.appendChild(message);
     return;
@@ -2001,10 +2143,19 @@ function viewEducation() {
 
   educationList.forEach((item, index) => {
 
+    if (
+      !item ||
+      typeof item !== "object" ||
+      Array.isArray(item)
+    ) {
+      return;
+    }
+
     const card = document.createElement("div");
     card.className = "card";
 
     const title = document.createElement("h4");
+
     title.textContent =
       (am ? "መዝገብ " : "Record ") + (index + 1);
 
@@ -2018,8 +2169,15 @@ function viewEducation() {
     ];
 
     fields.forEach(([label, value]) => {
+
       const p = document.createElement("p");
-      p.textContent = label + ": " + (value || "-");
+
+      p.textContent =
+        label + ": " +
+        (typeof value === "string" && value.trim()
+          ? value
+          : "-");
+
       card.appendChild(p);
     });
 
