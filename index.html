@@ -766,8 +766,6 @@ if (name === "Personal Background") {
 
   });
 
-}
-
 } else if (name === "IQ Test") {
 
   const am =
@@ -1013,7 +1011,6 @@ if (name === "Personal Background") {
 
     reader.readAsDataURL(file);
   });
-}
   } else if (name === "Education Analysis") {
 
   const am = document.getElementById("language").value === "am";
@@ -1056,6 +1053,7 @@ if (name === "Personal Background") {
     <button onclick="viewEducation()">
       ${am ? "የተቀመጠውን መረጃ አሳይ" : "View Saved Education"}
     </button>
+    <p id="educationMessage"></p>
   `;
   } else if (name === "Skills Assessment") {
 
@@ -1587,8 +1585,6 @@ if (name === "Personal Background") {
       }
 
     });
-
-}
 } else if (name === "PDF Reports") {
 
   const am =
