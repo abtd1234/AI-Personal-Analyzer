@@ -635,7 +635,6 @@ if (name === "Personal Background") {
           : "Could not save the result.");
       }
     });
-}
 
 } else if (name === "Document Scanner") { 
 
@@ -852,8 +851,6 @@ if (name === "Personal Background") {
       }
 
     });
-
-}
 } else if (name === "Future Career") {
 
   const am = document.getElementById("language").value === "am";
@@ -984,8 +981,6 @@ if (name === "Personal Background") {
       }
 
     });
-
-}
     } else if (name === "AI Recommendations") {
 
   const am = document.getElementById("language").value === "am";
@@ -1119,8 +1114,6 @@ if (name === "Personal Background") {
       }
 
     });
-
-}
   }else if (name === "PDF Reports") {
 
   const am =
@@ -1224,8 +1217,6 @@ ${am
       }
 
     });
-
-}
 } else if (name === "Data Backup") {
 
   const am = document.getElementById("language").value === "am";
@@ -1680,73 +1671,6 @@ function viewEducation() {
 
     moduleContent.appendChild(card);
   });
-}  
-function backupData() {
-
-  const backup = {
-    appName: "AI Personal Analyzer",
-    backupDate: new Date().toISOString(),
-    data: {}
-  };
-
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    backup.data[key] = localStorage.getItem(key);
-  }
-
-  const file = new Blob(
-    [JSON.stringify(backup, null, 2)],
-    { type: "application/json" }
-  );
-
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = "AI-Personal-Analyzer-Backup.json";
-  link.click();
-
-  URL.revokeObjectURL(link.href);
-}
-
-function restoreData(event) {
-
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  const reader = new FileReader();
-
-  reader.onload = function(e) {
-
-    try {
-      const backup = JSON.parse(e.target.result);
-
-      if (
-        backup.appName !== "AI Personal Analyzer" ||
-        !backup.data ||
-        typeof backup.data !== "object"
-      ) {
-        alert("Invalid backup file.");
-        return;
-      }
-
-      if (!confirm("Restore backup? Existing data with matching keys will be replaced.")) {
-        return;
-      }
-
-      Object.keys(backup.data).forEach(key => {
-        localStorage.setItem(key, backup.data[key]);
-      });
-
-      alert("Data restored successfully!");
-
-      location.reload();
-
-    } catch (error) {
-      alert("Could not restore this backup file.");
-    }
-  };
-
-  reader.readAsText(file);
 }  
 </script>
 
