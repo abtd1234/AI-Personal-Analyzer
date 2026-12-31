@@ -1119,74 +1119,121 @@ function viewPersonalInfo() {
     moduleContent.appendChild(p);
   });
 }
- function saveCareer() {
+function saveCareer() {
 
   const am = document.getElementById("language").value === "am";
 
   const career = {
-    jobTitle: document.getElementById("jobTitle").value,
-    organization: document.getElementById("organization").value,
-    workLocation: document.getElementById("workLocation").value,
+    jobTitle: document.getElementById("jobTitle").value.trim(),
+    organization: document.getElementById("organization").value.trim(),
+    workLocation: document.getElementById("workLocation").value.trim(),
     startDate: document.getElementById("startDate").value,
     endDate: document.getElementById("endDate").value,
-    responsibilities: document.getElementById("responsibilities").value,
-    achievements: document.getElementById("achievements").value
+    responsibilities: document.getElementById("responsibilities").value.trim(),
+    achievements: document.getElementById("achievements").value.trim()
   };
 
-  if (!career.jobTitle.trim()) {
+  if (!career.jobTitle) {
     alert(am ? "እባክዎ የሥራ መደቡን ያስገቡ።" : "Please enter the job title.");
     return;
   }
 
-  let careers = JSON.parse(
-    localStorage.getItem("careerHistory") || "[]"
-  );
-
-  careers.push(career);
-
-  localStorage.setItem(
-    "careerHistory",
-    JSON.stringify(careers)
-  );
-
-  document.getElementById("careerMessage").textContent =
-    am ? "የሥራ መረጃው በተሳካ ሁኔታ ተቀምጧል!" : "Career information saved successfully!";
-} 
- function viewCareer() {
-
-  const am = document.getElementById("language").value === "am";
-
-  const careers =
-    JSON.parse(localStorage.getItem("careerHistory")) || [];
-
-  const moduleContent =
-    document.getElementById("moduleContent");
-
-  if (careers.length === 0) {
-    moduleContent.innerHTML =
-      `<p>${am ? "ምንም የሥራ መዝገብ አልተገኘም።" : "No career records found."}</p>`;
+  if (career.startDate && career.endDate &&
+      career.endDate < career.startDate) {
+    alert(am ? "የሥራ መጨረሻ ቀን ከመጀመሪያ ቀን በፊት መሆን አይችልም።"
+      : "End date cannot be before start date.");
     return;
   }
 
-  let output = `<h3>${am ? "የተቀመጡ የሥራ ታሪኮች" : "Saved Career History"}</h3>`;
+  try {
+    let careers = JSON.parse(
+      localStorage.getItem("careerHistory") || "[]"
+    );
+
+    if (!Array.isArray(careers)) {
+      careers = [];
+    }
+
+    careers.push(career);
+
+    localStorage.setItem("careerHistory", JSON.stringify(careers));
+
+    document.getElementById("careerMessage").textContent =
+      am ? "የሥራ መረጃው በተሳካ ሁኔታ ተቀምጧል!"
+         : "Career information saved successfully!";
+
+  } catch (error) {
+    alert(am ? "መረጃውን ማስቀመጥ አልተቻለም።"
+      : "Could not save career information.");
+  }
+}
+
+function viewCareer() {
+
+  const am = document.getElementById("language").value === "am";
+  const moduleContent = document.getElementById("moduleContent");
+
+  let careers = [];
+
+  try {
+    careers = JSON.parse(
+      localStorage.getItem("careerHistory") || "[]"
+    );
+
+    if (!Array.isArray(careers)) {
+      careers = [];
+    }
+  } catch (error) {
+    careers = [];
+  }
+
+  moduleContent.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent =
+    am ? "የተቀመጡ የሥራ ታሪኮች" : "Saved Career History";
+
+  moduleContent.appendChild(heading);
+
+  if (careers.length === 0) {
+    const message = document.createElement("p");
+    message.textContent =
+      am ? "ምንም የሥራ መዝገብ አልተገኘም።"
+         : "No career records found.";
+
+    moduleContent.appendChild(message);
+    return;
+  }
 
   careers.forEach((item, index) => {
-    output += `
-      <div class="card">
-        <h4>${am ? "የሥራ መዝገብ" : "Career Record"} ${index + 1}</h4>
 
-        <p><strong>${am ? "የሥራ መደብ" : "Job Title"}:</strong> ${item.jobTitle}</p>
-        <p><strong>${am ? "ድርጅት" : "Organization"}:</strong> ${item.organization}</p>
-        <p><strong>${am ? "የሥራ ቦታ" : "Location"}:</strong> ${item.workLocation}</p>
-        <p><strong>${am ? "የጀመሩበት ቀን" : "Start Date"}:</strong> ${item.startDate}</p>
-        <p><strong>${am ? "የጨረሱበት ቀን" : "End Date"}:</strong> ${item.endDate}</p>
-        <p><strong>${am ? "ኃላፊነቶች" : "Responsibilities"}:</strong> ${item.responsibilities}</p>
-        <p><strong>${am ? "ስኬቶች" : "Achievements"}:</strong> ${item.achievements}</p>
-      </div>
-    `;
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h4");
+    title.textContent =
+      (am ? "የሥራ መዝገብ " : "Career Record ") + (index + 1);
+
+    card.appendChild(title);
+
+    const fields = [
+      [am ? "የሥራ መደብ" : "Job Title", item.jobTitle],
+      [am ? "ድርጅት" : "Organization", item.organization],
+      [am ? "የሥራ ቦታ" : "Location", item.workLocation],
+      [am ? "የጀመሩበት ቀን" : "Start Date", item.startDate],
+      [am ? "የጨረሱበት ቀን" : "End Date", item.endDate],
+      [am ? "ኃላፊነቶች" : "Responsibilities", item.responsibilities],
+      [am ? "ስኬቶች" : "Achievements", item.achievements]
+    ];
+
+    fields.forEach(([label, value]) => {
+      const p = document.createElement("p");
+      p.textContent = label + ": " + (value || "-");
+      card.appendChild(p);
+    });
+
+    moduleContent.appendChild(card);
   });
-
-  moduleContent.innerHTML = output;
 }  
  function saveEducation() {
 
