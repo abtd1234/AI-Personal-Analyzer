@@ -1049,53 +1049,76 @@ function savePersonalInfo() {
   const am = document.getElementById("language").value === "am";
 
   const person = {
-    fullName: document.getElementById("fullName").value,
+    fullName: document.getElementById("fullName").value.trim(),
     birthDate: document.getElementById("birthDate").value,
-    birthPlace: document.getElementById("birthPlace").value,
-    nationality: document.getElementById("nationality").value,
-    education: document.getElementById("education").value,
-    experience: document.getElementById("experience").value,
-    skills: document.getElementById("skills").value
+    birthPlace: document.getElementById("birthPlace").value.trim(),
+    nationality: document.getElementById("nationality").value.trim(),
+    education: document.getElementById("education").value.trim(),
+    experience: document.getElementById("experience").value.trim(),
+    skills: document.getElementById("skills").value.trim()
   };
 
-  if (!person.fullName.trim()) {
+  if (!person.fullName) {
     alert(am ? "እባክዎ ሙሉ ስም ያስገቡ።" : "Please enter the person's name.");
     return;
   }
 
-  localStorage.setItem("personalInfo", JSON.stringify(person));
+  try {
+    localStorage.setItem("personalInfo", JSON.stringify(person));
 
-  document.getElementById("saveMessage").textContent =
-    am ? "መረጃው በተሳካ ሁኔታ ተቀምጧል!" : "Information saved successfully!";
+    document.getElementById("saveMessage").textContent =
+      am ? "መረጃው በተሳካ ሁኔታ ተቀምጧል!" : "Information saved successfully!";
+
+  } catch (error) {
+    alert(am ? "መረጃውን ማስቀመጥ አልተቻለም።" : "Could not save information.");
+  }
 }
- function viewPersonalInfo() {
+
+function viewPersonalInfo() {
 
   const am = document.getElementById("language").value === "am";
 
-  const person =
-    JSON.parse(localStorage.getItem("personalInfo"));
+  let person;
 
-  const moduleContent =
-    document.getElementById("moduleContent");
+  try {
+    person = JSON.parse(localStorage.getItem("personalInfo"));
+  } catch (error) {
+    person = null;
+  }
+
+  const moduleContent = document.getElementById("moduleContent");
 
   if (!person) {
-    moduleContent.innerHTML =
-      `<p>${am ? "ምንም የግል መረጃ አልተገኘም።" : "No personal information found."}</p>`;
+    moduleContent.textContent =
+      am ? "ምንም የግል መረጃ አልተገኘም።" : "No personal information found.";
     return;
   }
 
+  const safeText = (value) => {
+    const p = document.createElement("p");
+    p.textContent = value || "-";
+    return p;
+  };
+
   moduleContent.innerHTML = `
     <h3>${am ? "የተቀመጠ የግል መረጃ" : "Saved Personal Information"}</h3>
-
-    <p>${am ? "ሙሉ ስም" : "Full Name"}: ${person.fullName}</p>
-    <p>${am ? "የትውልድ ቀን" : "Birth Date"}: ${person.birthDate}</p>
-    <p>${am ? "የትውልድ ቦታ" : "Birth Place"}: ${person.birthPlace}</p>
-    <p>${am ? "ዜግነት" : "Nationality"}: ${person.nationality}</p>
-    <p>${am ? "የትምህርት ደረጃ" : "Education"}: ${person.education}</p>
-    <p>${am ? "የሥራ ልምድ" : "Experience"}: ${person.experience}</p>
-    <p>${am ? "ክህሎቶች" : "Skills"}: ${person.skills}</p>
   `;
-} 
+
+  const labels = [
+    [am ? "ሙሉ ስም" : "Full Name", person.fullName],
+    [am ? "የትውልድ ቀን" : "Birth Date", person.birthDate],
+    [am ? "የትውልድ ቦታ" : "Birth Place", person.birthPlace],
+    [am ? "ዜግነት" : "Nationality", person.nationality],
+    [am ? "የትምህርት ደረጃ" : "Education", person.education],
+    [am ? "የሥራ ልምድ" : "Experience", person.experience],
+    [am ? "ክህሎቶች" : "Skills", person.skills]
+  ];
+
+  labels.forEach(([label, value]) => {
+    const p = safeText(label + ": " + value);
+    moduleContent.appendChild(p);
+  });
+}
  function saveCareer() {
 
   const am = document.getElementById("language").value === "am";
