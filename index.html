@@ -1234,16 +1234,16 @@ function viewCareer() {
 
     moduleContent.appendChild(card);
   });
-}  
- function saveEducation() {
+} 
+function saveEducation() {
 
   const am = document.getElementById("language").value === "am";
 
   const education = {
-    level: document.getElementById("educationLevel").value,
-    field: document.getElementById("fieldOfStudy").value,
-    institution: document.getElementById("institution").value,
-    graduationYear: document.getElementById("graduationYear").value
+    level: document.getElementById("educationLevel").value.trim(),
+    field: document.getElementById("fieldOfStudy").value.trim(),
+    institution: document.getElementById("institution").value.trim(),
+    graduationYear: document.getElementById("graduationYear").value.trim()
   };
 
   if (!education.level || !education.field ||
@@ -1252,66 +1252,102 @@ function viewCareer() {
     return;
   }
 
-  let educationList =
-    JSON.parse(localStorage.getItem("educationHistory")) || [];
-
-  educationList.push(education);
-
-  localStorage.setItem(
-    "educationHistory",
-    JSON.stringify(educationList)
-  );
-
-  alert(
-    am
-      ? "የትምህርት መረጃው በተሳካ ሁኔታ ተቀምጧል!"
-      : "Education information saved successfully!"
-  );
-} 
-  function viewEducation() {
-
-  const am = document.getElementById("language").value === "am";
-
-  const educationList =
-    JSON.parse(localStorage.getItem("educationHistory")) || [];
-
-  const moduleContent =
-    document.getElementById("moduleContent");
-
-  if (educationList.length === 0) {
-    moduleContent.innerHTML =
-      `<p>${am ? "ምንም የትምህርት መዝገብ አልተገኘም።" : "No education records found."}</p>`;
+  if (!/^\d{4}$/.test(education.graduationYear)) {
+    alert(am ? "ትክክለኛ የምረቃ ዓመት ያስገቡ።" : "Enter a valid graduation year.");
     return;
   }
 
-  let output = `<h3>${am ? "የተቀመጡ የትምህርት መዝገቦች" : "Saved Education Records"}</h3>`;
+  try {
+    let educationList = JSON.parse(
+      localStorage.getItem("educationHistory") || "[]"
+    );
+
+    if (!Array.isArray(educationList)) {
+      educationList = [];
+    }
+
+    educationList.push(education);
+
+    localStorage.setItem(
+      "educationHistory",
+      JSON.stringify(educationList)
+    );
+
+    alert(am
+      ? "የትምህርት መረጃው በተሳካ ሁኔታ ተቀምጧል!"
+      : "Education information saved successfully!"
+    );
+
+  } catch (error) {
+    alert(am ? "መረጃውን ማስቀመጥ አልተቻለም።"
+      : "Could not save education information.");
+  }
+}
+
+function viewEducation() {
+
+  const am = document.getElementById("language").value === "am";
+  const moduleContent = document.getElementById("moduleContent");
+
+  let educationList = [];
+
+  try {
+    educationList = JSON.parse(
+      localStorage.getItem("educationHistory") || "[]"
+    );
+
+    if (!Array.isArray(educationList)) {
+      educationList = [];
+    }
+  } catch (error) {
+    educationList = [];
+  }
+
+  moduleContent.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent =
+    am ? "የተቀመጡ የትምህርት መዝገቦች" : "Saved Education Records";
+
+  moduleContent.appendChild(heading);
+
+  if (educationList.length === 0) {
+    const message = document.createElement("p");
+    message.textContent =
+      am ? "ምንም የትምህርት መዝገብ አልተገኘም።"
+         : "No education records found.";
+
+    moduleContent.appendChild(message);
+    return;
+  }
 
   educationList.forEach((item, index) => {
-    output += `
-      <div class="card">
-        <h4>${am ? "መዝገብ" : "Record"} ${index + 1}</h4>
 
-        <p><strong>${am ? "የትምህርት ደረጃ" : "Level"}:</strong> ${item.level}</p>
-        <p><strong>${am ? "የትምህርት ዘርፍ" : "Field"}:</strong> ${item.field}</p>
-        <p><strong>${am ? "ተቋም" : "Institution"}:</strong> ${item.institution}</p>
-        <p><strong>${am ? "የተመረቁበት ዓመት" : "Graduation Year"}:</strong> ${item.graduationYear}</p>
-      </div>
-    `;
-  });
+    const card = document.createElement("div");
+    card.className = "card";
 
-  moduleContent.innerHTML = output;
-}
- if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function() {
-    navigator.serviceWorker.register("./sw.js")
-      .then(function() {
-        console.log("Offline support is ready.");
-      })
-      .catch(function(error) {
-        console.log("Service Worker Error:", error);
-      });
+    const title = document.createElement("h4");
+    title.textContent =
+      (am ? "መዝገብ " : "Record ") + (index + 1);
+
+    card.appendChild(title);
+
+    const fields = [
+      [am ? "የትምህርት ደረጃ" : "Level", item.level],
+      [am ? "የትምህርት ዘርፍ" : "Field", item.field],
+      [am ? "ተቋም" : "Institution", item.institution],
+      [am ? "የተመረቁበት ዓመት" : "Graduation Year", item.graduationYear]
+    ];
+
+    fields.forEach(([label, value]) => {
+      const p = document.createElement("p");
+      p.textContent = label + ": " + (value || "-");
+      card.appendChild(p);
+    });
+
+    moduleContent.appendChild(card);
   });
-}
+}  
 function backupData() {
 
   const backup = {
