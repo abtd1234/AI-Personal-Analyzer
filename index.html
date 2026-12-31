@@ -286,6 +286,11 @@ function changeLanguage() {
 
     });
 
+    if (Object.keys(backup.data).length === 0) {
+      alert("No saved data available for backup.");
+      return;
+    }
+
     const file = new Blob(
       [JSON.stringify(backup, null, 2)],
       { type: "application/json" }
@@ -317,6 +322,8 @@ function changeLanguage() {
 }
 
 
+// RESTORE DATA
+
 function restoreData(event) {
 
   const file = event.target.files[0];
@@ -325,32 +332,35 @@ function restoreData(event) {
 
   if (
     !file.name.toLowerCase().endsWith(".json") ||
+    file.size === 0 ||
     file.size > 2 * 1024 * 1024
   ) {
 
-    alert("Select a JSON backup file smaller than 2 MB.");
+    alert("Select a valid JSON backup file smaller than 2 MB.");
 
     event.target.value = "";
     return;
-
   }
 
   const reader = new FileReader();
 
   reader.onload = function(e) {
 
+    const allowedKeys = [
+      "personalInfo",
+      "careerHistory",
+      "educationHistory",
+      "skillsAssessment",
+      "iqTestResult",
+      "futureCareerResult"
+    ];
+
+    let previousData = {};
+    let restoreStarted = false;
+
     try {
 
       const backup = JSON.parse(e.target.result);
-
-      const allowedKeys = [
-        "personalInfo",
-        "careerHistory",
-        "educationHistory",
-        "skillsAssessment",
-        "iqTestResult",
-        "futureCareerResult"
-      ];
 
       if (
         !backup ||
@@ -360,9 +370,7 @@ function restoreData(event) {
         typeof backup.data !== "object" ||
         Array.isArray(backup.data)
       ) {
-
         throw new Error("Invalid backup format");
-
       }
 
       const importedData = {};
@@ -392,19 +400,19 @@ function restoreData(event) {
 
         } else if (key === "iqTestResult") {
 
-          if (
-            !/^[0-5]$/.test(value)
-          ) {
+          if (!/^[0-5]$/.test(value)) {
             throw new Error("Invalid test result");
           }
 
-        } else if (
-          parsed === null ||
-          typeof parsed !== "object" ||
-          Array.isArray(parsed)
-        ) {
+        } else {
 
-          throw new Error("Invalid saved information");
+          if (
+            parsed === null ||
+            typeof parsed !== "object" ||
+            Array.isArray(parsed)
+          ) {
+            throw new Error("Invalid saved information");
+          }
 
         }
 
@@ -425,49 +433,53 @@ function restoreData(event) {
         return;
       }
 
-      const previousData = {};
-
       allowedKeys.forEach(function(key) {
         previousData[key] = localStorage.getItem(key);
       });
 
-      try {
+      restoreStarted = true;
 
-        Object.keys(importedData).forEach(function(key) {
-          localStorage.setItem(key, importedData[key]);
-        });
-
-      } catch (error) {
-
-        allowedKeys.forEach(function(key) {
-
-          if (previousData[key] === null) {
-            localStorage.removeItem(key);
-          } else {
-            localStorage.setItem(key, previousData[key]);
-          }
-
-        });
-
-        throw error;
-
-      }
-
-      alert("Backup restored successfully!");
+      Object.keys(importedData).forEach(function(key) {
+        localStorage.setItem(key, importedData[key]);
+      });
 
       updateDashboard();
 
-      event.target.value = "";
+      alert("Backup restored successfully!");
 
     } catch (error) {
+
+      if (restoreStarted) {
+
+        try {
+
+          allowedKeys.forEach(function(key) {
+
+            if (previousData[key] === null) {
+              localStorage.removeItem(key);
+            } else {
+              localStorage.setItem(key, previousData[key]);
+            }
+
+          });
+
+          updateDashboard();
+
+        } catch (rollbackError) {
+
+          console.error("Restore recovery failed:", rollbackError);
+
+        }
+
+      }
 
       alert("Invalid backup file or restore failed.");
 
       console.error(error);
 
-      event.target.value = "";
-
     }
+
+    event.target.value = "";
 
   };
 
