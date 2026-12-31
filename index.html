@@ -823,12 +823,17 @@ if (name === "Personal Background") {
   `;
   } else if (name === "Skills Assessment") {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
     <h3>${am ? "የክህሎት ግምገማ" : "Skills Assessment"}</h3>
 
-    <p>${am ? "ክህሎትህን ለመገምገም ጥያቄዎቹን መልስ።" : "Answer the following questions to assess your skills."}</p>
+    <p>
+      ${am
+        ? "ክህሎትህን ለመገምገም ጥያቄዎቹን መልስ።"
+        : "Answer the following questions to assess your skills."}
+    </p>
 
     <form id="skillsForm">
 
@@ -892,20 +897,46 @@ if (name === "Personal Background") {
       let total = 0;
 
       for (let i = 1; i <= 5; i++) {
-        const value = document.getElementById("skill" + i).value;
-        total += Number(value);
+
+        const select =
+          document.getElementById("skill" + i);
+
+        const value = Number(select.value);
+
+        if (
+          !select.value ||
+          ![4, 5, 7, 10].includes(value)
+        ) {
+          alert(
+            am
+              ? "እባክዎ ሁሉንም ጥያቄዎች ይመልሱ።"
+              : "Please answer all questions."
+          );
+          return;
+        }
+
+        total += value;
       }
 
-      const percentage = Math.round(total / 50 * 100);
+      const percentage =
+        Math.round(total / 50 * 100);
 
       let level = "";
 
       if (percentage >= 80) {
-        level = am ? "ጠንካራ ክህሎቶች" : "Strong Skills";
+        level = am
+          ? "ጠንካራ ክህሎቶች"
+          : "Strong Skills";
+
       } else if (percentage >= 60) {
-        level = am ? "በማደግ ላይ ያሉ ክህሎቶች" : "Developing Skills";
+        level = am
+          ? "በማደግ ላይ ያሉ ክህሎቶች"
+          : "Developing Skills";
+
       } else {
-        level = am ? "ተጨማሪ ልምምድ ያስፈልጋል" : "Needs More Practice";
+        level = am
+          ? "ተጨማሪ ልምምድ ያስፈልጋል"
+          : "Needs More Practice";
       }
 
       const result = {
@@ -930,6 +961,7 @@ if (name === "Personal Background") {
         card.className = "card";
 
         const heading = document.createElement("h3");
+
         heading.textContent =
           am ? "የግምገማ ውጤት" : "Assessment Result";
 
@@ -937,10 +969,13 @@ if (name === "Personal Background") {
         score.textContent = percentage + "%";
 
         const levelText = document.createElement("p");
+
         levelText.textContent =
-          (am ? "የክህሎት ደረጃ: " : "Skill Level: ") + level;
+          (am ? "የክህሎት ደረጃ: " : "Skill Level: ") +
+          level;
 
         const message = document.createElement("p");
+
         message.textContent =
           am
             ? "ግምገማው በተሳካ ሁኔታ ተጠናቋል።"
@@ -960,18 +995,22 @@ if (name === "Personal Background") {
             ? "ውጤቱን ማስቀመጥ አልተቻለም።"
             : "Could not save the result."
         );
-
       }
 
     });
-} else if (name === "Future Career") {
+}else if (name === "Future Career") {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
     <h3>${am ? "የወደፊት ሙያ መመሪያ" : "Future Career Guidance"}</h3>
 
-    <p>${am ? "የሚከተሉትን ጥያቄዎች በመመለስ ሊስማሙህ የሚችሉ የሙያ መስኮችን ተመልከት።" : "Answer the questions to explore possible career paths."}</p>
+    <p>
+      ${am
+        ? "የሚከተሉትን ጥያቄዎች በመመለስ ሊስማሙህ የሚችሉ የሙያ መስኮችን ተመልከት።"
+        : "Answer the questions to explore possible career paths."}
+    </p>
 
     <form id="careerForm">
 
@@ -1030,12 +1069,50 @@ if (name === "Personal Background") {
       const activityInput =
         document.getElementById("careerActivity");
 
+      const resultBox =
+        document.getElementById("careerResult");
+
+      const allowedEducation = [
+        "High School",
+        "Diploma",
+        "Bachelor Degree",
+        "Master Degree"
+      ];
+
+      const allowedInterest = [
+        "Engineering",
+        "Education",
+        "Information Technology",
+        "Business",
+        "Health Science",
+        "Agriculture"
+      ];
+
+      const allowedActivity = [
+        "Solving problems",
+        "Teaching others",
+        "Working with technology",
+        "Managing projects",
+        "Working with nature"
+      ];
+
       const education = educationInput.value;
       const interest = interestInput.value;
       const activity = activityInput.value;
 
-      const resultBox =
-        document.getElementById("careerResult");
+      if (
+        !allowedEducation.includes(education) ||
+        !allowedInterest.includes(interest) ||
+        !allowedActivity.includes(activity)
+      ) {
+
+        resultBox.textContent =
+          am
+            ? "እባክህ ሁሉንም ጥያቄዎች በትክክል ምረጥ።"
+            : "Please select valid answers for all questions.";
+
+        return;
+      }
 
       const result = {
         education: education,
@@ -1094,9 +1171,11 @@ if (name === "Personal Background") {
       }
 
     });
-    } else if (name === "AI Recommendations") {
 
-  const am = document.getElementById("language").value === "am";
+}else if (name === "AI Recommendations") {
+
+  const am =
+    document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
     <h3>${am ? "የግል ምክሮች" : "AI Personal Recommendations"}</h3>
@@ -1124,20 +1203,67 @@ if (name === "Personal Background") {
 
         let suggestions = [];
 
-        const career = localStorage.getItem("futureCareerResult");
-        const skills = localStorage.getItem("skillsAssessment");
-        const education = localStorage.getItem("educationHistory");
+        function readSavedData(key, expectedType) {
 
-        if (career) {
+          const stored = localStorage.getItem(key);
 
-          const careerData = JSON.parse(career);
+          if (!stored) return null;
 
-          if (careerData && careerData.interest) {
+          const data = JSON.parse(stored);
+
+          if (
+            expectedType === "array" &&
+            !Array.isArray(data)
+          ) {
+            return null;
+          }
+
+          if (
+            expectedType === "object" &&
+            (
+              data === null ||
+              typeof data !== "object" ||
+              Array.isArray(data)
+            )
+          ) {
+            return null;
+          }
+
+          return data;
+        }
+
+        const careerData =
+          readSavedData("futureCareerResult", "object");
+
+        const skillsData =
+          readSavedData("skillsAssessment", "object");
+
+        const educationData =
+          readSavedData("educationHistory", "array");
+
+        if (
+          careerData &&
+          typeof careerData.interest === "string" &&
+          careerData.interest.trim() !== ""
+        ) {
+
+          const allowedInterests = [
+            "Engineering",
+            "Education",
+            "Information Technology",
+            "Business",
+            "Health Science",
+            "Agriculture"
+          ];
+
+          if (allowedInterests.includes(careerData.interest)) {
 
             suggestions.push(
               am
-                ? careerData.interest + " ጋር የተያያዙ ኮርሶችን ተማር።"
-                : "Explore courses related to " + careerData.interest + "."
+                ? careerData.interest +
+                  " ጋር የተያያዙ ኮርሶችን ተማር።"
+                : "Explore courses related to " +
+                  careerData.interest + "."
             );
 
           }
@@ -1150,38 +1276,36 @@ if (name === "Personal Background") {
 
         }
 
-        if (skills) {
+        if (
+          skillsData &&
+          typeof skillsData.score === "number" &&
+          Number.isFinite(skillsData.score) &&
+          skillsData.score >= 0 &&
+          skillsData.score <= 100
+        ) {
 
-          const skillsData = JSON.parse(skills);
-
-          if (skillsData && typeof skillsData.score === "number") {
-
-            suggestions.push(
-              am
-                ? "የክህሎት ግምገማህ " + skillsData.score +
-                  "% ነው። ክህሎቶችህን በተከታታይ አሻሽል።"
-                : "Your skills assessment is " + skillsData.score +
-                  "%. Continue improving your skills."
-            );
-
-          }
+          suggestions.push(
+            am
+              ? "የክህሎት ግምገማህ " +
+                skillsData.score +
+                "% ነው። ክህሎቶችህን በተከታታይ አሻሽል።"
+              : "Your skills assessment is " +
+                skillsData.score +
+                "%. Continue improving your skills."
+          );
 
         }
 
-        if (education) {
+        if (
+          educationData &&
+          educationData.length > 0
+        ) {
 
-          const educationData = JSON.parse(education);
-
-          if (Array.isArray(educationData) &&
-              educationData.length > 0) {
-
-            suggestions.push(
-              am
-                ? "እውቀትህን ለማጠናከር መደበኛ የትምህርት ዕቅድ አዘጋጅ።"
-                : "Create a regular learning plan to strengthen your knowledge."
-            );
-
-          }
+          suggestions.push(
+            am
+              ? "እውቀትህን ለማጠናከር መደበኛ የትምህርት ዕቅድ አዘጋጅ።"
+              : "Create a regular learning plan to strengthen your knowledge."
+          );
 
         }
 
@@ -1227,6 +1351,8 @@ if (name === "Personal Background") {
       }
 
     });
+
+}
 } else if (name === "PDF Reports") {
 
   const am =
