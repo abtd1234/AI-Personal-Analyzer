@@ -937,66 +937,73 @@ ${am
 
 window.scrollTo(0, 0);
 } 
- function previewPhoto() {
+function previewPhoto() {
 
-  const input =
-    document.getElementById("photoInput");
-
-  const preview =
-    document.getElementById("photoPreview");
-
-  const message =
-    document.getElementById("photoMessage");
+  const input = document.getElementById("photoInput");
+  const preview = document.getElementById("photoPreview");
+  const message = document.getElementById("photoMessage");
 
   const file = input.files[0];
 
-  if (!file) {
-    return;
-  }
+  if (!file) return;
 
   if (!file.type.startsWith("image/")) {
     message.textContent = "Please select an image.";
+    input.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = "Image must be smaller than 5 MB.";
+    input.value = "";
+    preview.style.display = "none";
     return;
   }
 
   const reader = new FileReader();
 
   reader.onload = function(event) {
+
     preview.src = event.target.result;
     preview.style.display = "block";
+
     const sizeKB = (file.size / 1024).toFixed(2);
 
-message.innerHTML = `
-  <strong>Photo Details</strong><br>
-  File Name: ${file.name}<br>
-  File Type: ${file.type}<br>
-  File Size: ${sizeKB} KB<br>
-  Photo loaded successfully!
-`;
+    message.textContent =
+      "Photo loaded successfully! File: " +
+      file.name + " | Type: " +
+      file.type + " | Size: " + sizeKB + " KB";
+  };
+
+  reader.onerror = function() {
+    message.textContent = "Unable to read this image.";
   };
 
   reader.readAsDataURL(file);
-} 
+}
+
 function previewDocument() {
 
-  const input =
-    document.getElementById("documentInput");
-
-  const preview =
-    document.getElementById("documentPreview");
-
-  const message =
-    document.getElementById("documentMessage");
+  const input = document.getElementById("documentInput");
+  const preview = document.getElementById("documentPreview");
+  const message = document.getElementById("documentMessage");
 
   const file = input.files[0];
 
-  if (!file) {
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent = "Please select a document image.";
+    input.value = "";
+    preview.style.display = "none";
     return;
   }
 
-  if (!file.type.startsWith("image/")) {
-    message.textContent =
-      "Please select a document image.";
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = "Document image must be smaller than 5 MB.";
+    input.value = "";
+    preview.style.display = "none";
     return;
   }
 
@@ -1005,9 +1012,11 @@ function previewDocument() {
   reader.onload = function(event) {
     preview.src = event.target.result;
     preview.style.display = "block";
+    message.textContent = "Document image loaded successfully!";
+  };
 
-    message.textContent =
-      "Document image loaded successfully!";
+  reader.onerror = function() {
+    message.textContent = "Unable to read this document image.";
   };
 
   reader.readAsDataURL(file);
