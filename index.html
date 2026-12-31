@@ -244,6 +244,131 @@ function changeLanguage() {
         : englishNames[index];
   });
 }
+function backupData() {
+
+  const keys = [
+    "personalInfo",
+    "careerHistory",
+    "educationHistory",
+    "skillsAssessment",
+    "iqTestResult",
+    "futureCareerResult"
+  ];
+
+  const backup = {};
+
+  try {
+
+    keys.forEach(function(key) {
+      const value = localStorage.getItem(key);
+
+      if (value !== null) {
+        backup[key] = value;
+      }
+    });
+
+    const file = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "AI_Personal_Analyzer_Backup.json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+  } catch (error) {
+    alert("Backup failed. Please try again.");
+  }
+}  
+function restoreData(event) {
+
+  const file = event.target.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  if (file.type !== "application/json" &&
+      !file.name.toLowerCase().endsWith(".json")) {
+
+    alert("Please select a JSON backup file.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+
+    try {
+
+      const backup = JSON.parse(e.target.result);
+
+      const allowedKeys = [
+        "personalInfo",
+        "careerHistory",
+        "educationHistory",
+        "skillsAssessment",
+        "iqTestResult",
+        "futureCareerResult"
+      ];
+
+      if (
+        !backup ||
+        typeof backup !== "object" ||
+        Array.isArray(backup)
+      ) {
+        throw new Error("Invalid backup file");
+      }
+
+      allowedKeys.forEach(function(key) {
+
+        if (Object.prototype.hasOwnProperty.call(backup, key)) {
+
+          const value = backup[key];
+
+          if (typeof value !== "string") {
+            throw new Error("Invalid backup data");
+          }
+
+          localStorage.setItem(key, value);
+        }
+
+      });
+
+      alert("Backup restored successfully!");
+
+      if (typeof updateDashboard === "function") {
+        updateDashboard();
+      }
+
+      event.target.value = "";
+
+    } catch (error) {
+
+      alert("Invalid backup file. Restore failed.");
+      event.target.value = "";
+
+    }
+
+  };
+
+  reader.onerror = function() {
+    alert("Could not read the backup file.");
+    event.target.value = "";
+  };
+
+  reader.readAsText(file);
+
+}  
 function openModule(name) {
 
   const modulePage = document.getElementById("modulePage");
@@ -786,23 +911,81 @@ if (name === "Personal Background") {
 
       event.preventDefault();
 
-      const education = document.getElementById("careerEducation").value;
-      const interest = document.getElementById("careerInterest").value;
-      const activity = document.getElementById("careerActivity").value;
+      const educationInput =
+        document.getElementById("careerEducation");
 
-      document.getElementById("careerResult").innerHTML = `
-        <h3>${am ? "የሙያ ፍለጋ ውጤት" : "Career Exploration Result"}</h3>
-        <p>${am ? "የትምህርት ደረጃ" : "Education"}: ${am ? document.getElementById("careerEducation").selectedOptions[0].text : education}</p>
-        <p>${am ? "የፍላጎት መስክ" : "Interest"}: ${am ? document.getElementById("careerInterest").selectedOptions[0].text : interest}</p>
-        <p>${am ? "የሚመርጠው ተግባር" : "Preferred activity"}: ${am ? document.getElementById("careerActivity").selectedOptions[0].text : activity}</p>
-        <p>${am ? "በመረጥከው መስክ ውስጥ የሥልጠና፣ የኮርስ እና የሙያ ዕድሎችን ፈልግ።" : "Explore training, courses, and career opportunities in your selected field."}</p>
-      `;
+      const interestInput =
+        document.getElementById("careerInterest");
 
-      localStorage.setItem(
-        "futureCareerResult",
-        JSON.stringify({education, interest, activity})
-      );
+      const activityInput =
+        document.getElementById("careerActivity");
+
+      const education = educationInput.value;
+      const interest = interestInput.value;
+      const activity = activityInput.value;
+
+      const resultBox =
+        document.getElementById("careerResult");
+
+      const result = {
+        education: education,
+        interest: interest,
+        activity: activity,
+        date: new Date().toLocaleDateString()
+      };
+
+      try {
+
+        localStorage.setItem(
+          "futureCareerResult",
+          JSON.stringify(result)
+        );
+
+        resultBox.textContent = "";
+
+        const heading = document.createElement("h3");
+        heading.textContent =
+          am ? "የሙያ ፍለጋ ውጤት" : "Career Exploration Result";
+
+        const educationText = document.createElement("p");
+        educationText.textContent =
+          (am ? "የትምህርት ደረጃ: " : "Education: ") +
+          educationInput.selectedOptions[0].textContent;
+
+        const interestText = document.createElement("p");
+        interestText.textContent =
+          (am ? "የፍላጎት መስክ: " : "Interest: ") +
+          interestInput.selectedOptions[0].textContent;
+
+        const activityText = document.createElement("p");
+        activityText.textContent =
+          (am ? "የሚመርጠው ተግባር: " : "Preferred activity: ") +
+          activityInput.selectedOptions[0].textContent;
+
+        const adviceText = document.createElement("p");
+        adviceText.textContent =
+          am
+            ? "በመረጥከው መስክ ውስጥ የሥልጠና፣ የኮርስ እና የሙያ ዕድሎችን ፈልግ።"
+            : "Explore training, courses, and career opportunities in your selected field.";
+
+        resultBox.appendChild(heading);
+        resultBox.appendChild(educationText);
+        resultBox.appendChild(interestText);
+        resultBox.appendChild(activityText);
+        resultBox.appendChild(adviceText);
+
+      } catch (error) {
+
+        resultBox.textContent =
+          am
+            ? "የሙያ መረጃውን ማስቀመጥ አልተቻለም።"
+            : "Could not save career information.";
+
+      }
+
     });
+
+}
     } else if (name === "AI Recommendations") {
 
   const am = document.getElementById("language").value === "am";
@@ -826,63 +1009,127 @@ if (name === "Personal Background") {
   document.getElementById("generateRecommendations")
     .addEventListener("click", function() {
 
-      let suggestions = [];
+      const resultBox =
+        document.getElementById("recommendationResult");
 
-      const career = localStorage.getItem("futureCareerResult");
-      const skills = localStorage.getItem("skillsAssessment");
-      const education = localStorage.getItem("educationHistory");
+      try {
 
-      if (career) {
-        const careerData = JSON.parse(career);
+        let suggestions = [];
 
-        suggestions.push(
+        const career = localStorage.getItem("futureCareerResult");
+        const skills = localStorage.getItem("skillsAssessment");
+        const education = localStorage.getItem("educationHistory");
+
+        if (career) {
+
+          const careerData = JSON.parse(career);
+
+          if (careerData && careerData.interest) {
+
+            suggestions.push(
+              am
+                ? careerData.interest + " ጋር የተያያዙ ኮርሶችን ተማር።"
+                : "Explore courses related to " + careerData.interest + "."
+            );
+
+          }
+
+          suggestions.push(
+            am
+              ? "በፕሮጀክቶችና በተግባራዊ ሥራዎች ልምድ አዳብር።"
+              : "Build practical experience through projects and activities."
+          );
+
+        }
+
+        if (skills) {
+
+          const skillsData = JSON.parse(skills);
+
+          if (skillsData && typeof skillsData.score === "number") {
+
+            suggestions.push(
+              am
+                ? "የክህሎት ግምገማህ " + skillsData.score +
+                  "% ነው። ክህሎቶችህን በተከታታይ አሻሽል።"
+                : "Your skills assessment is " + skillsData.score +
+                  "%. Continue improving your skills."
+            );
+
+          }
+
+        }
+
+        if (education) {
+
+          const educationData = JSON.parse(education);
+
+          if (Array.isArray(educationData) &&
+              educationData.length > 0) {
+
+            suggestions.push(
+              am
+                ? "እውቀትህን ለማጠናከር መደበኛ የትምህርት ዕቅድ አዘጋጅ።"
+                : "Create a regular learning plan to strengthen your knowledge."
+            );
+
+          }
+
+        }
+
+        if (suggestions.length === 0) {
+
+          suggestions.push(
+            am
+              ? "መጀመሪያ የሙያ፣ የትምህርት እና የክህሎት መረጃዎችን አስገባ።"
+              : "Complete your Career, Education, and Skills sections first."
+          );
+
+        }
+
+        resultBox.textContent = "";
+
+        const heading = document.createElement("h4");
+
+        heading.textContent =
+          am ? "የእርስዎ ምክሮች" : "Your Recommendations";
+
+        const list = document.createElement("ul");
+
+        suggestions.forEach(function(item) {
+
+          const listItem = document.createElement("li");
+
+          listItem.textContent = item;
+
+          list.appendChild(listItem);
+
+        });
+
+        resultBox.appendChild(heading);
+        resultBox.appendChild(list);
+
+      } catch (error) {
+
+        resultBox.textContent =
           am
-            ? careerData.interest + " ጋር የተያያዙ ኮርሶችን ተማር።"
-            : "Explore courses related to " + careerData.interest + "."
-        );
+            ? "መረጃውን ማንበብ አልተቻለም። እባክህ መረጃዎችን እንደገና ፈትሽ።"
+            : "Could not read saved information. Please check your saved data.";
 
-        suggestions.push(
-          am
-            ? "በፕሮጀክቶችና በተግባራዊ ሥራዎች ልምድ አዳብር።"
-            : "Build practical experience through projects and activities."
-        );
       }
 
-      if (skills) {
-        suggestions.push(
-          am
-            ? "ክህሎቶችህን በተከታታይ ተለማመድ፤ ማሻሻል ያለብህንም መስክ ለይ።"
-            : "Continue practising your skills and identify areas to improve."
-        );
-      }
-
-      if (education && JSON.parse(education).length > 0) {
-        suggestions.push(
-          am
-            ? "እውቀትህን ለማጠናከር መደበኛ የትምህርት ዕቅድ አዘጋጅ።"
-            : "Create a regular learning plan to strengthen your knowledge."
-        );
-      }
-
-      if (suggestions.length === 0) {
-        suggestions.push(
-          am
-            ? "መጀመሪያ የግል ታሪክ፣ ትምህርት እና ክህሎት መረጃዎችን አስገባ።"
-            : "Complete your Personal Background, Education, and Skills sections first."
-        );
-      }
-
-      document.getElementById("recommendationResult").innerHTML =
-        `<h4>${am ? "የእርስዎ ምክሮች" : "Your Recommendations"}</h4><ul>` +
-        suggestions.map(item => `<li>${item}</li>`).join("") +
-        "</ul>";
     });
-  } else if (name === "PDF Reports") {
 
-  const am = document.getElementById("language").value === "am";
+}
+  }else if (name === "PDF Reports") {
+
+  const am =
+    document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>${am ? "የግል ትንተና ሪፖርት" : "Personal Analysis Report"}</h3>
+    <h3>
+      ${am ? "የግል ትንተና ሪፖርት" : "Personal Analysis Report"}
+    </h3>
 
     <p>
       ${am
@@ -894,62 +1141,91 @@ if (name === "Personal Background") {
       ${am ? "የPDF ሪፖርት አውርድ" : "Download PDF Report"}
     </button>
 
-    <div id="pdfStatus"></div>
+    <p id="pdfStatus"></p>
   `;
 
   document.getElementById("generatePDF")
     .addEventListener("click", function() {
 
-      const career = localStorage.getItem("futureCareerResult");
-      const iq = localStorage.getItem("iqTestResult");
+      const status =
+        document.getElementById("pdfStatus");
 
-      const report = `
+      try {
+
+        const career =
+          localStorage.getItem("futureCareerResult");
+
+        const iq =
+          localStorage.getItem("iqTestResult");
+
+        const report = `
 ${am ? "የግል ትንተና ሪፖርት" : "PERSONAL ANALYSIS REPORT"}
 
-${am ? "ቀን" : "Date"}: ${new Date().toLocaleDateString()}
+${am ? "ቀን" : "Date"}:
+${new Date().toLocaleDateString()}
 
 ${am ? "የወደፊት ሙያ" : "FUTURE CAREER"}:
-${career || (am ? "ምንም የሙያ መረጃ አልተቀመጠም" : "No career information saved")}
+${career || (am
+  ? "ምንም የሙያ መረጃ አልተቀመጠም"
+  : "No career information saved")}
 
 ${am ? "የIQ ልምምድ ፈተና" : "IQ PRACTICE TEST"}:
-${iq ? iq + " / 5" : (am ? "አልተጠናቀቀም" : "Not completed")}
+${iq || (am ? "አልተጠናቀቀም" : "Not completed")}
 
 ${am ? "ማስታወሻ" : "NOTE"}:
 ${am
   ? "ይህ ሪፖርት ለግል ትምህርትና ዕቅድ ነው። የልምምድ ፈተናው ሳይንሳዊ የIQ መለኪያ አይደለም።"
   : "This report is for personal learning and planning. The practice test is not a scientific IQ measurement."}
-      `;
+        `;
 
-      const printWindow = window.open("", "_blank");
+        const printWindow = window.open("", "_blank");
 
-      if (!printWindow) {
-        document.getElementById("pdfStatus").textContent =
-          am
-            ? "ሪፖርቱን ለማተም Pop-up እንዲከፈት ፍቀድ።"
+        if (!printWindow) {
+          status.textContent = am
+            ? "Pop-up እንዲከፈት ፍቀድ።"
             : "Please allow pop-ups to print your report.";
-        return;
+          return;
+        }
+
+        const page = printWindow.document;
+
+        page.open();
+        page.write(`
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="UTF-8">
+            <title>Personal Analysis Report</title>
+          </head>
+          <body>
+            <pre style="
+              font-size:16px;
+              white-space:pre-wrap;
+              font-family:Arial,sans-serif;
+            "></pre>
+          </body>
+          </html>
+        `);
+
+        page.close();
+
+        page.querySelector("pre").textContent = report;
+
+        printWindow.onload = function() {
+          printWindow.print();
+        };
+
+      } catch (error) {
+
+        status.textContent = am
+          ? "ሪፖርቱን ማዘጋጀት አልተቻለም።"
+          : "Could not generate the report.";
+
       }
 
-      printWindow.document.write(`
-        <html>
-        <head>
-          <meta charset="UTF-8">
-          <title>${am ? "የግል ሪፖርት" : "Personal Analysis Report"}</title>
-        </head>
-        <body>
-          <pre style="font-size:16px; white-space:pre-wrap; font-family:Arial,sans-serif;">${report}</pre>
-          <script>
-            window.onload = function() {
-              window.print();
-            };
-          <\/script>
-        </body>
-        </html>
-      `);
-
-   printWindow.document.close();
     });
 
+}
 } else if (name === "Data Backup") {
 
   const am = document.getElementById("language").value === "am";
