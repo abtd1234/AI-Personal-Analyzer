@@ -627,35 +627,139 @@ if (name === "Personal Background") {
       <p id="careerMessage"></p>
     `;
 
-} else if (name === "Photo Recognition") {
+}else if (name === "Photo Recognition") {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
-    <h3>${am ? "የፎቶ ማወቂያ" : "Photo Recognition"}</h3>
+    <h3>${am ? "የፎቶ ማሳያ" : "Photo Preview"}</h3>
 
-    <p>${am ? "ፎቶ ለማሳየት ይምረጡ።" : "Select a photo to preview it."}</p>
+    <p>
+      ${am
+        ? "ፎቶ ለማሳየት ይምረጡ።"
+        : "Select a photo to preview it."}
+    </p>
 
     <input
       type="file"
       id="photoInput"
-      accept="image/*"
-      onchange="previewPhoto()"
+      accept="image/jpeg,image/png,image/webp,image/gif"
     >
 
     <br><br>
 
     <img
       id="photoPreview"
-      style="max-width:100%; display:none;"
+      alt="Selected photo preview"
+      style="max-width:100%; max-height:400px; display:none;"
     >
 
     <p id="photoMessage"></p>
   `;
 
+  const photoInput =
+    document.getElementById("photoInput");
+
+  const photoPreview =
+    document.getElementById("photoPreview");
+
+  const photoMessage =
+    document.getElementById("photoMessage");
+
+  photoInput.addEventListener("change", function() {
+
+    photoPreview.removeAttribute("src");
+    photoPreview.style.display = "none";
+
+    const file = photoInput.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif"
+    ];
+
+    const maxSize = 5 * 1024 * 1024;
+
+    if (!allowedTypes.includes(file.type)) {
+
+      photoMessage.textContent =
+        am
+          ? "የምስሉ ዓይነት አይደገፍም። JPG፣ PNG፣ WEBP ወይም GIF ይምረጡ።"
+          : "Unsupported image type. Select JPG, PNG, WEBP, or GIF.";
+
+      photoInput.value = "";
+      return;
+    }
+
+    if (file.size > maxSize) {
+
+      photoMessage.textContent =
+        am
+          ? "የፎቶው መጠን ከ5 MB መብለጥ የለበትም።"
+          : "Photo size must not exceed 5 MB.";
+
+      photoInput.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+
+      photoPreview.onload = function() {
+
+        photoPreview.style.display = "block";
+
+        photoMessage.textContent =
+          am
+            ? "ፎቶው በትክክል ታይቷል።"
+            : "Photo preview loaded successfully.";
+
+      };
+
+      photoPreview.onerror = function() {
+
+        photoPreview.removeAttribute("src");
+        photoPreview.style.display = "none";
+
+        photoMessage.textContent =
+          am
+            ? "ፎቶውን ማሳየት አልተቻለም።"
+            : "Could not display this photo.";
+
+      };
+
+      photoPreview.src = event.target.result;
+
+    };
+
+    reader.onerror = function() {
+
+      photoMessage.textContent =
+        am
+          ? "ፋይሉን ማንበብ አልተቻለም።"
+          : "Could not read the selected file.";
+
+    };
+
+    photoMessage.textContent =
+      am ? "ፎቶው በመጫን ላይ ነው..." : "Loading photo...";
+
+    reader.readAsDataURL(file);
+
+  });
+
+}
+
 }else if (name === "IQ Test") {
 
-  const am = document.getElementById("language").value === "am";
+  const am =
+    document.getElementById("language").value === "am";
 
   moduleContent.innerHTML = `
     <h3>${am ? "የIQ ልምምድ ፈተና" : "IQ Practice Test"}</h3>
@@ -724,32 +828,73 @@ if (name === "Personal Background") {
 
       event.preventDefault();
 
+      const answers = [
+        document.getElementById("iq1").value,
+        document.getElementById("iq2").value,
+        document.getElementById("iq3").value,
+        document.getElementById("iq4").value,
+        document.getElementById("iq5").value
+      ];
+
+      const validAnswers = [
+        ["10", "12", "14"],
+        ["3", "6", "11", "12"],
+        ["Yes", "No"],
+        ["20", "22", "24"],
+        ["0.5", "0.75", "0.9"]
+      ];
+
+      const resultBox =
+        document.getElementById("iqResult");
+
+      const allValid = answers.every(function(answer, index) {
+        return validAnswers[index].includes(answer);
+      });
+
+      if (!allValid) {
+
+        resultBox.textContent =
+          am
+            ? "እባክህ አምስቱንም ጥያቄዎች መልስ።"
+            : "Please answer all five questions.";
+
+        return;
+      }
+
       let score = 0;
 
-      if (document.getElementById("iq1").value === "10") score++;
-      if (document.getElementById("iq2").value === "11") score++;
-      if (document.getElementById("iq3").value === "Yes") score++;
-      if (document.getElementById("iq4").value === "22") score++;
-      if (document.getElementById("iq5").value === "0.9") score++;
-
-      const result = document.getElementById("iqResult");
-
-      result.textContent =
-        (am ? "የልምምድ ውጤትህ: " : "Your practice score: ")
-        + score + " / 5. "
-        + (am
-          ? "ይህ ትክክለኛ የIQ ውጤት አይደለም።"
-          : "This is not an actual IQ score.");
+      if (answers[0] === "10") score++;
+      if (answers[1] === "11") score++;
+      if (answers[2] === "Yes") score++;
+      if (answers[3] === "22") score++;
+      if (answers[4] === "0.9") score++;
 
       try {
-        localStorage.setItem("iqTestResult", String(score));
+
+        localStorage.setItem(
+          "iqTestResult",
+          String(score)
+        );
+
+        resultBox.textContent =
+          (am ? "የልምምድ ውጤትህ: " : "Your practice score: ")
+          + score + " / 5. "
+          + (am
+            ? "ይህ ትክክለኛ የIQ ውጤት አይደለም።"
+            : "This is not an actual IQ score.");
+
       } catch (error) {
-        alert(am ? "ውጤቱን ማስቀመጥ አልተቻለም።"
-          : "Could not save the result.");
+
+        resultBox.textContent =
+          am
+            ? "ውጤቱን ማስቀመጥ አልተቻለም።"
+            : "Could not save the result.";
+
       }
+
     });
 
-} else if (name === "Document Scanner") { 
+}else if (name === "Document Scanner") {
 
   const am = document.getElementById("language").value === "am";
 
@@ -765,19 +910,98 @@ if (name === "Personal Background") {
     <input
       type="file"
       id="documentInput"
-      accept="image/*"
-      onchange="previewDocument()"
+      accept="image/jpeg,image/png,image/webp"
     >
 
     <br><br>
 
     <img
       id="documentPreview"
-      style="max-width:100%; display:none;"
+      alt="${am ? "የሰነድ ቅድመ እይታ" : "Document preview"}"
+      style="max-width:100%; max-height:500px; display:none;"
     >
 
     <p id="documentMessage"></p>
-  `; 
+  `;
+
+  const documentInput = document.getElementById("documentInput");
+  const documentPreview = document.getElementById("documentPreview");
+  const documentMessage = document.getElementById("documentMessage");
+
+  documentInput.addEventListener("change", function () {
+
+    const file = documentInput.files[0];
+
+    documentPreview.removeAttribute("src");
+    documentPreview.style.display = "none";
+
+    if (!file) {
+      documentMessage.textContent = "";
+      return;
+    }
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      documentMessage.textContent = am
+        ? "JPEG፣ PNG ወይም WEBP ፎቶ ብቻ ይምረጡ።"
+        : "Please select a JPEG, PNG, or WEBP image.";
+
+      documentInput.value = "";
+      return;
+    }
+
+    const maxSize = 5 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      documentMessage.textContent = am
+        ? "የፎቶው መጠን ከ5 MB መብለጥ የለበትም።"
+        : "The image must not be larger than 5 MB.";
+
+      documentInput.value = "";
+      return;
+    }
+
+    documentMessage.textContent = am
+      ? "ፎቶው በመክፈት ላይ ነው..."
+      : "Loading document image...";
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+
+      documentPreview.onload = function () {
+        documentPreview.style.display = "block";
+
+        documentMessage.textContent = am
+          ? "ሰነዱ በትክክል ታይቷል።"
+          : "Document image loaded successfully.";
+      };
+
+      documentPreview.onerror = function () {
+        documentPreview.style.display = "none";
+
+        documentMessage.textContent = am
+          ? "ፎቶውን መክፈት አልተቻለም።"
+          : "Unable to display this image.";
+      };
+
+      documentPreview.src = event.target.result;
+    };
+
+    reader.onerror = function () {
+      documentMessage.textContent = am
+        ? "ፋይሉን ማንበብ አልተቻለም።"
+        : "Unable to read the selected file.";
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
   } else if (name === "Education Analysis") {
 
   const am = document.getElementById("language").value === "am";
