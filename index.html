@@ -415,7 +415,7 @@ if (name === "Personal Background") {
     <p id="photoMessage"></p>
   `;
 
-} else if (name === "IQ Test") {
+}else if (name === "IQ Test") {
 
   const am = document.getElementById("language").value === "am";
 
@@ -494,17 +494,23 @@ if (name === "Personal Background") {
       if (document.getElementById("iq4").value === "22") score++;
       if (document.getElementById("iq5").value === "0.9") score++;
 
-      document.getElementById("iqResult").innerHTML = `
-        <h3>${am ? "ውጤትህ" : "Your Score"}: ${score} / 5</h3>
-        <p>
-          ${am
-            ? "ይህ የልምምድ ውጤት ነው፤ ትክክለኛ የIQ ውጤት አይደለም።"
-            : "This is a practice score, not an actual IQ score."}
-        </p>
-      `;
+      const result = document.getElementById("iqResult");
 
-     localStorage.setItem("iqTestResult", score);
+      result.textContent =
+        (am ? "የልምምድ ውጤትህ: " : "Your practice score: ")
+        + score + " / 5. "
+        + (am
+          ? "ይህ ትክክለኛ የIQ ውጤት አይደለም።"
+          : "This is not an actual IQ score.");
+
+      try {
+        localStorage.setItem("iqTestResult", String(score));
+      } catch (error) {
+        alert(am ? "ውጤቱን ማስቀመጥ አልተቻለም።"
+          : "Could not save the result.");
+      }
     });
+}
 
 } else if (name === "Document Scanner") { 
 
@@ -649,10 +655,11 @@ if (name === "Personal Background") {
       let total = 0;
 
       for (let i = 1; i <= 5; i++) {
-        total += Number(document.getElementById("skill" + i).value);
+        const value = document.getElementById("skill" + i).value;
+        total += Number(value);
       }
 
-      const percentage = total / 50 * 100;
+      const percentage = Math.round(total / 50 * 100);
 
       let level = "";
 
@@ -670,17 +677,58 @@ if (name === "Personal Background") {
         date: new Date().toLocaleDateString()
       };
 
-      localStorage.setItem("skillsAssessment", JSON.stringify(result));
+      try {
 
-      document.getElementById("skillsResult").innerHTML = `
-        <div class="card">
-          <h3>${am ? "የግምገማ ውጤት" : "Assessment Result"}</h3>
-          <h2>${percentage}%</h2>
-          <p>${am ? "የክህሎት ደረጃ" : "Skill Level"}: ${level}</p>
-          <p>${am ? "ግምገማው በተሳካ ሁኔታ ተጠናቋል።" : "Assessment completed successfully!"}</p>
-        </div>
-      `;
+        localStorage.setItem(
+          "skillsAssessment",
+          JSON.stringify(result)
+        );
+
+        const resultBox =
+          document.getElementById("skillsResult");
+
+        resultBox.textContent = "";
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const heading = document.createElement("h3");
+        heading.textContent =
+          am ? "የግምገማ ውጤት" : "Assessment Result";
+
+        const score = document.createElement("h2");
+        score.textContent = percentage + "%";
+
+        const levelText = document.createElement("p");
+        levelText.textContent =
+          (am ? "የክህሎት ደረጃ: " : "Skill Level: ") + level;
+
+        const message = document.createElement("p");
+        message.textContent =
+          am
+            ? "ግምገማው በተሳካ ሁኔታ ተጠናቋል።"
+            : "Assessment completed successfully!";
+
+        card.appendChild(heading);
+        card.appendChild(score);
+        card.appendChild(levelText);
+        card.appendChild(message);
+
+        resultBox.appendChild(card);
+
+      } catch (error) {
+
+        alert(
+          am
+            ? "ውጤቱን ማስቀመጥ አልተቻለም።"
+            : "Could not save the result."
+        );
+
+      }
+
     });
+
+}
 } else if (name === "Future Career") {
 
   const am = document.getElementById("language").value === "am";
