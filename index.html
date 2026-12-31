@@ -1126,12 +1126,12 @@ if (name === "Personal Background") {
 
     <p>
       ${am
-        ? "ከተቀመጡ መረጃዎችህ ሪፖርት አዘጋጅ።"
-        : "Generate a report from your saved information."}
+        ? "ከተቀመጡ መረጃዎችህ ውብ ሪፖርት አዘጋጅ።"
+        : "Generate a professional report from your saved information."}
     </p>
 
     <button id="generatePDF">
-      ${am ? "የPDF ሪፖርት አውርድ" : "Download PDF Report"}
+      ${am ? "PDF ሪፖርት አውርድ / አትም" : "Download / Print PDF Report"}
     </button>
 
     <p id="pdfStatus"></p>
@@ -1151,62 +1151,313 @@ if (name === "Personal Background") {
         const iq =
           localStorage.getItem("iqTestResult");
 
-        const report = `
-${am ? "የግል ትንተና ሪፖርት" : "PERSONAL ANALYSIS REPORT"}
+        function escapeHTML(value) {
+          return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+        }
 
-${am ? "ቀን" : "Date"}:
-${new Date().toLocaleDateString()}
+        // Format Future Career information
+        let careerHTML = "";
 
-${am ? "የወደፊት ሙያ" : "FUTURE CAREER"}:
-${career || (am
-  ? "ምንም የሙያ መረጃ አልተቀመጠም"
-  : "No career information saved")}
+        if (career) {
 
-${am ? "የIQ ልምምድ ፈተና" : "IQ PRACTICE TEST"}:
-${iq || (am ? "አልተጠናቀቀም" : "Not completed")}
+          try {
 
-${am ? "ማስታወሻ" : "NOTE"}:
-${am
-  ? "ይህ ሪፖርት ለግል ትምህርትና ዕቅድ ነው። የልምምድ ፈተናው ሳይንሳዊ የIQ መለኪያ አይደለም።"
-  : "This report is for personal learning and planning. The practice test is not a scientific IQ measurement."}
+            const data = JSON.parse(career);
+
+            if (data && typeof data === "object") {
+
+              careerHTML = Object.entries(data)
+                .map(([key, value]) => {
+
+                  let label = key;
+
+                  const labels = {
+                    education: am ? "ትምህርት" : "Education",
+                    interest: am ? "የፍላጎት ዘርፍ" : "Interest",
+                    activity: am ? "የሚመርጡት ተግባር" : "Preferred Activity",
+                    dailyActivity: am ? "ዕለታዊ ተግባር" : "Daily Activity"
+                  };
+
+                  label = labels[key] || key;
+
+                  const displayValue =
+                    typeof value === "object"
+                      ? JSON.stringify(value)
+                      : value;
+
+                  return `
+                    <div class="info-row">
+                      <strong>${escapeHTML(label)}</strong>
+                      <span>${escapeHTML(displayValue)}</span>
+                    </div>
+                  `;
+
+                }).join("");
+
+            } else {
+
+              careerHTML = `
+                <p>${escapeHTML(data)}</p>
+              `;
+
+            }
+
+          } catch (e) {
+
+            careerHTML = `
+              <p>${escapeHTML(career)}</p>
+            `;
+
+          }
+
+        } else {
+
+          careerHTML = `
+            <p>${am
+              ? "ምንም የሙያ መረጃ አልተቀመጠም።"
+              : "No career information saved."}
+            </p>
+          `;
+
+        }
+
+        const date =
+          new Date().toLocaleDateString(
+            am ? "am-ET" : "en-US"
+          );
+
+        const reportTitle =
+          am ? "የግል ትንተና ሪፖርት" :
+          "PERSONAL ANALYSIS REPORT";
+
+        const reportHTML = `
+          <!DOCTYPE html>
+          <html lang="${am ? "am" : "en"}">
+
+          <head>
+            <meta charset="UTF-8">
+
+            <meta name="viewport"
+              content="width=device-width, initial-scale=1.0">
+
+            <title>Personal Analysis Report</title>
+
+            <style>
+
+              * {
+                box-sizing: border-box;
+              }
+
+              body {
+                font-family: Arial, sans-serif;
+                background: #f1f5f9;
+                color: #263238;
+                margin: 0;
+                padding: 25px;
+                line-height: 1.7;
+              }
+
+              .report {
+                background: white;
+                max-width: 800px;
+                margin: auto;
+                padding: 35px;
+                border-radius: 12px;
+                border-top: 7px solid #176b45;
+              }
+
+              .header {
+                text-align: center;
+                border-bottom: 2px solid #176b45;
+                padding-bottom: 20px;
+                margin-bottom: 25px;
+              }
+
+              h1 {
+                color: #176b45;
+                font-size: 25px;
+              }
+
+              h2 {
+                color: #176b45;
+                font-size: 19px;
+                border-bottom: 1px solid #ddd;
+                padding-bottom: 8px;
+                margin-top: 28px;
+              }
+
+              .date {
+                color: #64748b;
+              }
+
+              .info-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 12px;
+                margin: 7px 0;
+                background: #f1f5f9;
+                border-radius: 6px;
+              }
+
+              .info-row strong {
+                min-width: 130px;
+                color: #176b45;
+              }
+
+              .note {
+                background: #f0fdf4;
+                padding: 15px;
+                border-left: 4px solid #176b45;
+                margin-top: 25px;
+              }
+
+              .footer {
+                text-align: center;
+                margin-top: 35px;
+                border-top: 1px solid #ddd;
+                padding-top: 15px;
+                color: #64748b;
+                font-size: 12px;
+              }
+
+              @media print {
+
+                body {
+                  background: white;
+                  padding: 0;
+                }
+
+                .report {
+                  max-width: 100%;
+                  border-radius: 0;
+                  border-top: 5px solid #176b45;
+                  padding: 20px;
+                }
+
+                .info-row {
+                  break-inside: avoid;
+                }
+
+              }
+
+              @media (max-width: 500px) {
+
+                body {
+                  padding: 8px;
+                }
+
+                .report {
+                  padding: 18px;
+                }
+
+              }
+
+            </style>
+
+          </head>
+
+          <body>
+
+            <div class="report">
+
+              <div class="header">
+
+                <h1>${reportTitle}</h1>
+
+                <p>
+                  ${am
+                    ? "የግል መረጃ፣ ትምህርትና የሙያ ትንተና"
+                    : "Personal Background, Education and Career Analysis"}
+                </p>
+
+                <p class="date">
+                  ${am ? "ቀን" : "Date"}: ${escapeHTML(date)}
+                </p>
+
+              </div>
+
+              <h2>
+                ${am ? "የወደፊት ሙያ ትንተና" : "FUTURE CAREER ANALYSIS"}
+              </h2>
+
+              ${careerHTML}
+
+              <h2>
+                ${am ? "የIQ ልምምድ ፈተና" : "IQ PRACTICE TEST"}
+              </h2>
+
+              <div class="info-row">
+
+                <strong>
+                  ${am ? "ውጤት" : "Result"}
+                </strong>
+
+                <span>
+                  ${iq
+                    ? escapeHTML(iq)
+                    : (am ? "አልተጠናቀቀም" : "Not completed")}
+                </span>
+
+              </div>
+
+              <div class="note">
+
+                <strong>
+                  ${am ? "ማስታወሻ" : "NOTE"}
+                </strong>
+
+                <p>
+                  ${am
+                    ? "ይህ ሪፖርት ለግል ትምህርትና ዕቅድ ነው። የልምምድ ፈተናው ሳይንሳዊ የIQ መለኪያ አይደለም።"
+                    : "This report is for personal learning and planning. The practice test is not a scientific IQ measurement."}
+                </p>
+
+              </div>
+
+              <div class="footer">
+                AI Personal Analyzer | Version 1.0
+              </div>
+
+            </div>
+
+          </body>
+
+          </html>
         `;
 
-        const printWindow = window.open("", "_blank");
+        const printWindow =
+          window.open("", "_blank");
 
         if (!printWindow) {
+
           status.textContent = am
             ? "Pop-up እንዲከፈት ፍቀድ።"
             : "Please allow pop-ups to print your report.";
+
           return;
         }
 
-        const page = printWindow.document;
+        printWindow.document.open();
 
-        page.open();
-        page.write(`
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="UTF-8">
-            <title>Personal Analysis Report</title>
-          </head>
-          <body>
-            <pre style="
-              font-size:16px;
-              white-space:pre-wrap;
-              font-family:Arial,sans-serif;
-            "></pre>
-          </body>
-          </html>
-        `);
+        printWindow.document.write(reportHTML);
 
-        page.close();
+        printWindow.document.close();
 
-        page.querySelector("pre").textContent = report;
+        printWindow.focus();
 
-        printWindow.onload = function() {
+        setTimeout(function() {
           printWindow.print();
-        };
+        }, 500);
+
+        status.textContent = am
+          ? "ሪፖርቱ ተዘጋጅቷል።"
+          : "Report is ready.";
 
       } catch (error) {
 
@@ -1214,9 +1465,13 @@ ${am
           ? "ሪፖርቱን ማዘጋጀት አልተቻለም።"
           : "Could not generate the report.";
 
+        console.error(error);
+
       }
 
     });
+
+}
 } else if (name === "Data Backup") {
 
   const am = document.getElementById("language").value === "am";
