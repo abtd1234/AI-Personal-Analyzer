@@ -1598,7 +1598,7 @@ if (name === "Personal Background") {
       }
 
     });
-} else if (name === "PDF Reports") {
+  else if (name === "PDF Reports") {
 
   const am =
     document.getElementById("language").value === "am";
@@ -1610,8 +1610,8 @@ if (name === "Personal Background") {
 
     <p>
       ${am
-        ? "ከተቀመጡ መረጃዎችህ ውብ ሪፖርት አዘጋጅ።"
-        : "Generate a professional report from your saved information."}
+        ? "የተቀመጡ ሁሉንም መረጃዎች የያዘ ሪፖርት አዘጋጅ።"
+        : "Generate a complete report containing your saved information."}
     </p>
 
     <button id="generatePDF">
@@ -1629,12 +1629,6 @@ if (name === "Personal Background") {
 
       try {
 
-        const career =
-          localStorage.getItem("futureCareerResult");
-
-        const iq =
-          localStorage.getItem("iqTestResult");
-
         function escapeHTML(value) {
           return String(value ?? "")
             .replace(/&/g, "&amp;")
@@ -1644,70 +1638,154 @@ if (name === "Personal Background") {
             .replace(/'/g, "&#039;");
         }
 
-        // Format Future Career information
-        let careerHTML = "";
+        function getSavedData(key, fallback = null) {
 
-        if (career) {
+          const saved = localStorage.getItem(key);
+
+          if (!saved) return fallback;
 
           try {
+            return JSON.parse(saved);
+          } catch (error) {
+            return saved;
+          }
+        }
 
-            const data = JSON.parse(career);
+        const personal =
+          getSavedData("personalInfo");
 
-            if (data && typeof data === "object") {
+        const careers =
+          getSavedData("careerHistory", []);
 
-              careerHTML = Object.entries(data)
-                .map(([key, value]) => {
+        const education =
+          getSavedData("educationHistory", []);
 
-                  let label = key;
+        const skills =
+          getSavedData("skillsAssessment");
 
-                  const labels = {
-                    education: am ? "ትምህርት" : "Education",
-                    interest: am ? "የፍላጎት ዘርፍ" : "Interest",
-                    activity: am ? "የሚመርጡት ተግባር" : "Preferred Activity",
-                    dailyActivity: am ? "ዕለታዊ ተግባር" : "Daily Activity"
-                  };
+        const iq =
+          getSavedData("iqTestResult");
 
-                  label = labels[key] || key;
+        const futureCareer =
+          getSavedData("futureCareerResult");
 
-                  const displayValue =
-                    typeof value === "object"
-                      ? JSON.stringify(value)
-                      : value;
+        function formatValue(value) {
 
-                  return `
-                    <div class="info-row">
-                      <strong>${escapeHTML(label)}</strong>
-                      <span>${escapeHTML(displayValue)}</span>
-                    </div>
-                  `;
+          if (value === null || value === undefined || value === "") {
+            return "-";
+          }
 
-                }).join("");
+          if (typeof value === "object") {
+            return escapeHTML(JSON.stringify(value));
+          }
 
-            } else {
+          return escapeHTML(value);
+        }
 
-              careerHTML = `
-                <p>${escapeHTML(data)}</p>
-              `;
+        function renderSection(title, data, emptyMessage) {
 
+          let html = `<h2>${title}</h2>`;
+
+          if (
+            data === null ||
+            data === undefined ||
+            data === ""
+          ) {
+            return html +
+              `<p>${emptyMessage}</p>`;
+          }
+
+          let entries = [];
+
+          if (Array.isArray(data)) {
+
+            if (data.length === 0) {
+              return html + `<p>${emptyMessage}</p>`;
             }
 
-          } catch (e) {
+            data.forEach((item, index) => {
 
-            careerHTML = `
-              <p>${escapeHTML(career)}</p>
-            `;
+              if (
+                item &&
+                typeof item === "object" &&
+                !Array.isArray(item)
+              ) {
+
+                entries.push([
+                  am
+                    ? `መዝገብ ${index + 1}`
+                    : `Record ${index + 1}`,
+                  ""
+                ]);
+
+                Object.entries(item).forEach(([key, value]) => {
+                  entries.push([key, value]);
+                });
+
+              } else {
+
+                entries.push([
+                  am
+                    ? `መዝገብ ${index + 1}`
+                    : `Record ${index + 1}`,
+                  item
+                ]);
+
+              }
+
+            });
+
+          } else if (typeof data === "object") {
+
+            entries = Object.entries(data);
+
+          } else {
+
+            entries = [
+              [am ? "መረጃ" : "Information", data]
+            ];
 
           }
 
-        } else {
+          entries.forEach(([key, value]) => {
 
-          careerHTML = `
-            <p>${am
-              ? "ምንም የሙያ መረጃ አልተቀመጠም።"
-              : "No career information saved."}
-            </p>
-          `;
+            const labels = {
 
+              fullName: am ? "ሙሉ ስም" : "Full Name",
+              birthDate: am ? "የትውልድ ቀን" : "Birth Date",
+              birthPlace: am ? "የትውልድ ቦታ" : "Birth Place",
+              nationality: am ? "ዜግነት" : "Nationality",
+              education: am ? "ትምህርት" : "Education",
+              experience: am ? "የሥራ ልምድ" : "Experience",
+              skills: am ? "ክህሎቶች" : "Skills",
+              jobTitle: am ? "የሥራ መደብ" : "Job Title",
+              organization: am ? "ድርጅት" : "Organization",
+              workLocation: am ? "የሥራ ቦታ" : "Work Location",
+              startDate: am ? "የመጀመሪያ ቀን" : "Start Date",
+              endDate: am ? "የመጨረሻ ቀን" : "End Date",
+              responsibilities: am ? "ኃላፊነቶች" : "Responsibilities",
+              achievements: am ? "ስኬቶች" : "Achievements",
+              score: am ? "ውጤት" : "Score",
+              level: am ? "ደረጃ" : "Level",
+              date: am ? "ቀን" : "Date",
+              interest: am ? "ፍላጎት" : "Interest",
+              activity: am ? "ተመራጭ ተግባር" : "Preferred Activity",
+              dailyActivity: am ? "ዕለታዊ ተግባር" : "Daily Activity"
+            };
+
+            const label =
+              labels[key] || key;
+
+            html += `
+              <div class="info-row">
+                <strong>${escapeHTML(label)}</strong>
+                <span>${formatValue(value)}</span>
+              </div>
+            `;
+
+          });
+
+          return html;
         }
 
         const date =
@@ -1716,8 +1794,9 @@ if (name === "Personal Background") {
           );
 
         const reportTitle =
-          am ? "የግል ትንተና ሪፖርት" :
-          "PERSONAL ANALYSIS REPORT";
+          am
+            ? "የግል ትንተና ሪፖርት"
+            : "PERSONAL ANALYSIS REPORT";
 
         const reportHTML = `
           <!DOCTYPE html>
@@ -1762,13 +1841,15 @@ if (name === "Personal Background") {
                 margin-bottom: 25px;
               }
 
-              h1 {
+              h1, h2 {
                 color: #176b45;
+              }
+
+              h1 {
                 font-size: 25px;
               }
 
               h2 {
-                color: #176b45;
                 font-size: 19px;
                 border-bottom: 1px solid #ddd;
                 padding-bottom: 8px;
@@ -1787,6 +1868,7 @@ if (name === "Personal Background") {
                 margin: 7px 0;
                 background: #f1f5f9;
                 border-radius: 6px;
+                overflow-wrap: anywhere;
               }
 
               .info-row strong {
@@ -1820,7 +1902,6 @@ if (name === "Personal Background") {
                 .report {
                   max-width: 100%;
                   border-radius: 0;
-                  border-top: 5px solid #176b45;
                   padding: 20px;
                 }
 
@@ -1866,29 +1947,41 @@ if (name === "Personal Background") {
 
               </div>
 
-              <h2>
-                ${am ? "የወደፊት ሙያ ትንተና" : "FUTURE CAREER ANALYSIS"}
-              </h2>
+              ${renderSection(
+                am ? "የግል መረጃ" : "PERSONAL BACKGROUND",
+                personal,
+                am ? "የግል መረጃ አልተቀመጠም።" : "No personal information saved."
+              )}
 
-              ${careerHTML}
+              ${renderSection(
+                am ? "የሥራ ታሪክ" : "CAREER HISTORY",
+                careers,
+                am ? "የሥራ ታሪክ አልተቀመጠም።" : "No career history saved."
+              )}
 
-              <h2>
-                ${am ? "የIQ ልምምድ ፈተና" : "IQ PRACTICE TEST"}
-              </h2>
+              ${renderSection(
+                am ? "የትምህርት ታሪክ" : "EDUCATION HISTORY",
+                education,
+                am ? "የትምህርት ታሪክ አልተቀመጠም።" : "No education history saved."
+              )}
 
-              <div class="info-row">
+              ${renderSection(
+                am ? "የክህሎት ግምገማ" : "SKILLS ASSESSMENT",
+                skills,
+                am ? "የክህሎት ግምገማ አልተጠናቀቀም።" : "Skills assessment not completed."
+              )}
 
-                <strong>
-                  ${am ? "ውጤት" : "Result"}
-                </strong>
+              ${renderSection(
+                am ? "የወደፊት ሙያ ትንተና" : "FUTURE CAREER ANALYSIS",
+                futureCareer,
+                am ? "የሙያ መረጃ አልተቀመጠም።" : "No future career information saved."
+              )}
 
-                <span>
-                  ${iq
-                    ? escapeHTML(iq)
-                    : (am ? "አልተጠናቀቀም" : "Not completed")}
-                </span>
-
-              </div>
+              ${renderSection(
+                am ? "የIQ ልምምድ ፈተና" : "IQ PRACTICE TEST",
+                iq,
+                am ? "የልምምድ ፈተናው አልተጠናቀቀም።" : "Practice test not completed."
+              )}
 
               <div class="note">
 
@@ -1928,9 +2021,7 @@ if (name === "Personal Background") {
         }
 
         printWindow.document.open();
-
         printWindow.document.write(reportHTML);
-
         printWindow.document.close();
 
         printWindow.focus();
