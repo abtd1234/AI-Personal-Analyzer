@@ -642,6 +642,44 @@ if (name === "Personal Background") {
 
       <p id="careerMessage"></p>
     `;
+  } else if (name === "Education Analysis") {
+
+  const am =
+    document.getElementById("language").value === "am";
+
+  moduleContent.innerHTML = `
+    <h3>${am ? "የትምህርት ትንተና" : "Education Analysis"}</h3>
+
+    <label>${am ? "የትምህርት ደረጃ" : "Education Level"}</label>
+    <input id="educationLevel" type="text" maxlength="100" required>
+
+    <br><br>
+
+    <label>${am ? "የትምህርት ዘርፍ" : "Field of Study"}</label>
+    <input id="fieldOfStudy" type="text" maxlength="150" required>
+
+    <br><br>
+
+    <label>${am ? "የትምህርት ተቋም" : "Institution"}</label>
+    <input id="institution" type="text" maxlength="200" required>
+
+    <br><br>
+
+    <label>${am ? "የምረቃ ዓመት" : "Graduation Year"}</label>
+    <input id="graduationYear" type="number" min="1900" required>
+
+    <br><br>
+
+    <button onclick="saveEducation()">
+      ${am ? "መረጃውን አስቀምጥ" : "Save Education"}
+    </button>
+
+    <button onclick="viewEducation()">
+      ${am ? "የተቀመጠውን መረጃ አሳይ" : "View Education"}
+    </button>
+
+    <p id="educationMessage"></p>
+  `;
 
 }else if (name === "Photo Recognition") {
 
