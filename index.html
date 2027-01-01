@@ -1071,14 +1071,27 @@ if (name === "Personal Background") {
 
     <form id="skillsForm">
 
-      <h4>1. ${am ? "በየትኛው ክህሎት ጠንካራ ነህ?" : "Which skill are you strongest in?"}</h4>
-      <select id="skill1" required>
-        <option value="">${am ? "ይምረጡ" : "Select"}</option>
-        <option value="10">${am ? "ግንኙነት" : "Communication"}</option>
-        <option value="10">${am ? "ቴክኒካዊ ክህሎት" : "Technical Skills"}</option>
-        <option value="10">${am ? "ችግር መፍታት" : "Problem Solving"}</option>
-        <option value="10">${am ? "አመራር" : "Leadership"}</option>
-      </select>
+    <h4>1. ${am ? "በየትኛው ክህሎት ጠንካራ ነህ?" : "Which skill are you strongest in?"}</h4>
+
+<select id="skill1" required>
+  <option value="">${am ? "ይምረጡ" : "Select"}</option>
+
+  <option value="10">
+    ${am ? "ግንኙነት" : "Communication"}
+  </option>
+
+  <option value="10">
+    ${am ? "ቴክኒካዊ ክህሎት" : "Technical Skills"}
+  </option>
+
+  <option value="10">
+    ${am ? "ችግር መፍታት" : "Problem Solving"}
+  </option>
+
+  <option value="10">
+    ${am ? "አመራር" : "Leadership"}
+  </option>
+</select>
 
       <h4>2. ${am ? "አስቸጋሪ ችግሮችን እንዴት ትፈታለህ?" : "How do you solve difficult problems?"}</h4>
       <select id="skill2" required>
