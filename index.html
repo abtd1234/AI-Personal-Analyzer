@@ -124,6 +124,9 @@
   <p>Education Records:
     <span id="educationCount">0</span>
   </p>
+  <p>Skills Assessment:
+  <span id="skillsStatus">Not completed</span>
+</p>  
 
   <button onclick="updateDashboard()">
     Refresh Dashboard
@@ -2209,6 +2212,13 @@ if (typeof currentModule !== "undefined" && currentModule) {
 
   const education =
     getStoredData("educationHistory", []);
+   const skills =
+  JSON.parse(localStorage.getItem("skillsAssessment"));
+
+document.getElementById("skillsStatus").textContent =
+  skills
+    ? skills.score + "% - " + skills.level
+    : "Not completed";
 
   document.getElementById("personalStatus").textContent =
     person
