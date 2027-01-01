@@ -531,7 +531,7 @@ if (name === "Personal Background") {
     <h3>${am ? "የግል መረጃ" : "Personal Information"}</h3>
 
     <label>${am ? "ሙሉ ስም" : "Full Name"}</label>
-    <input id="fullName" type="text">
+    <input id="fullName" type="text" required maxlength="100">
 
     <br><br>
 
@@ -541,7 +541,7 @@ if (name === "Personal Background") {
     <br><br>
 
     <label>${am ? "የትውልድ ቦታ" : "Place of Birth"}</label>
-    <input id="birthPlace" type="text">
+    <input id="birthDate" type="date">
 
     <br><br>
 
@@ -593,13 +593,14 @@ if (name === "Personal Background") {
 
       <label>${am ? "የሥራ መደብ" : "Job Title"}</label>
       <input id="jobTitle" type="text"
-        placeholder="${am ? "የሥራ መደብ ያስገቡ" : "Enter job title"}">
-
+  maxlength="100" required
+  placeholder="${am ? "የሥራ መደብ ያስገቡ" : "Enter job title"}">
       <br><br>
 
       <label>${am ? "ድርጅት" : "Organization"}</label>
       <input id="organization" type="text"
-        placeholder="${am ? "የድርጅቱን ስም ያስገቡ" : "Enter organization"}">
+  maxlength="150" required
+  placeholder="${am ? "የድርጅቱን ስም ያስገቡ" : "Enter organization"}">
 
       <br><br>
 
@@ -610,7 +611,7 @@ if (name === "Personal Background") {
       <br><br>
 
       <label>${am ? "የጀመሩበት ቀን" : "Start Date"}</label>
-      <input id="startDate" type="date">
+     <input id="startDate" type="date" required> 
 
       <br><br>
 
@@ -699,6 +700,15 @@ if (name === "Personal Background") {
     ];
 
     const maxSize = 5 * 1024 * 1024;
+    if (!file.type || !file.type.startsWith("image/")) {
+  photoMessage.textContent =
+    am
+      ? "ትክክለኛ የምስል ፋይል ይምረጡ።"
+      : "Please select a valid image file.";
+
+  photoInput.value = "";
+  return;
+}
 
     if (!allowedTypes.includes(file.type)) {
 
@@ -859,6 +869,13 @@ if (name === "Personal Background") {
 
       const resultBox =
         document.getElementById("iqResult");
+      if (!document.getElementById("iqForm").checkValidity()) {
+  resultBox.textContent =
+    am
+      ? "እባክህ አምስቱንም ጥያቄዎች ምረጥ።"
+      : "Please answer all five questions.";
+  return;
+}
 
       const allValid = answers.every(function(answer, index) {
         return validAnswers[index].includes(answer);
@@ -873,7 +890,6 @@ if (name === "Personal Background") {
 
         return;
       }
-
       let score = 0;
 
       if (answers[0] === "10") score++;
@@ -968,6 +984,14 @@ if (name === "Personal Background") {
       return;
     }
 
+  if (!file.type || !file.type.startsWith("image/")) {
+  documentMessage.textContent = am
+    ? "ትክክለኛ የምስል ፋይል ይምረጡ።"
+    : "Please select a valid image file.";
+
+  documentInput.value = "";
+  return;
+}
     const maxSize = 5 * 1024 * 1024;
 
     if (file.size > maxSize) {
@@ -1014,50 +1038,6 @@ if (name === "Personal Background") {
 
     reader.readAsDataURL(file);
   });
-  } else if (name === "Education Analysis") {
-
-  const am = document.getElementById("language").value === "am";
-
-  moduleContent.innerHTML = `
-    <h3>${am ? "የትምህርት ዳራ" : "Education Background"}</h3>
-
-    <label>${am ? "የትምህርት ደረጃ" : "Education Level"}</label>
-    <input
-      id="educationLevel"
-      type="text"
-      placeholder="${am ? "ዲግሪ፣ ዲፕሎማ፣ ሰርተፊኬት" : "Degree, Diploma, Certificate"}"
-    >
-
-    <br><br>
-
-    <label>${am ? "የትምህርት መስክ" : "Field of Study"}</label>
-    <input
-      id="fieldOfStudy"
-      type="text"
-      placeholder="${am ? "ለምሳሌ፦ ሜካኒካል ኢንጂነሪንግ" : "e.g. Mechanical Engineering"}"
-    >
-
-    <br><br>
-
-    <label>${am ? "የትምህርት ተቋም" : "Institution"}</label>
-    <input id="institution" type="text">
-
-    <br><br>
-
-    <label>${am ? "የተመረቁበት ዓመት" : "Graduation Year"}</label>
-    <input id="graduationYear" type="number">
-
-    <br><br>
-
-    <button onclick="saveEducation()">
-      ${am ? "የትምህርት መረጃ አስቀምጥ" : "Save Education"}
-    </button>
-
-    <button onclick="viewEducation()">
-      ${am ? "የተቀመጠውን መረጃ አሳይ" : "View Saved Education"}
-    </button>
-    <p id="educationMessage"></p>
-  `;
   } else if (name === "Skills Assessment") {
 
   const am =
@@ -2247,14 +2227,70 @@ function savePersonalInfo() {
   };
 
   if (!person.fullName) {
+  alert(
+    am
+      ? "እባክዎ ሙሉ ስም ያስገቡ።"
+      : "Please enter the person's name."
+  );
+  return;
+}
+
+if (person.fullName.length < 2) {
+  alert(
+    am
+      ? "ሙሉ ስም ቢያንስ 2 ፊደላት መሆን አለበት።"
+      : "Name must contain at least 2 characters."
+  );
+  return;
+}
+
+if (person.fullName.length > 100) {
+  alert(
+    am
+      ? "ስሙ ከ100 ፊደላት መብለጥ የለበትም።"
+      : "Name must not exceed 100 characters."
+  );
+  return;
+}
+
+ if (person.birthDate) {
+  const selectedDate = new Date(person.birthDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (
+    Number.isNaN(selectedDate.getTime()) ||
+    selectedDate > today
+  ) {
     alert(
       am
-        ? "እባክዎ ሙሉ ስም ያስገቡ።"
-        : "Please enter the person's name."
+        ? "የትውልድ ቀን ትክክል አይደለም።"
+        : "Please enter a valid birth date that is not in the future."
     );
     return;
   }
-
+}
+ if (!person.education) {
+  alert(
+    am
+      ? "እባክዎ የትምህርት ደረጃ ይምረጡ።"
+      : "Please select an education level."
+  );
+  return;
+} 
+if (
+  person.birthPlace.length > 100 ||
+  person.nationality.length > 60 ||
+  person.experience.length > 2000 ||
+  person.skills.length > 1000
+) {
+  alert(
+    am
+      ? "አንዳንድ የጽሑፍ መረጃዎች ከተፈቀደው መጠን በላይ ናቸው።"
+      : "Some text fields exceed the allowed length."
+  );
+  return;
+}  
   try {
 
     localStorage.setItem(
@@ -2358,11 +2394,41 @@ function saveCareer() {
     achievements: document.getElementById("achievements").value.trim()
   };
 
-  if (!career.jobTitle) {
-    alert(am ? "እባክዎ የሥራ መደቡን ያስገቡ።" : "Please enter the job title.");
-    return;
-  }
+if (!career.jobTitle || !career.organization) {
+  alert(
+    am
+      ? "እባክዎ የሥራ መደብና የድርጅት ስም ያስገቡ።"
+      : "Please enter both job title and organization."
+  );
+  return;
+}
 
+if (!career.startDate) {
+  alert(
+    am
+      ? "እባክዎ የሥራ መጀመሪያ ቀን ያስገቡ።"
+      : "Please enter the start date."
+  );
+  return;
+}
+
+ const today = new Date().toISOString().split("T")[0];
+
+if (career.startDate > today) {
+  alert(
+    am
+      ? "የሥራ መጀመሪያ ቀን ወደፊት መሆን አይችልም።"
+      : "Start date cannot be in the future."
+  );
+  return;
+}
+  alert(
+    am
+      ? "የሥራ መጨረሻ ቀን ከመጀመሪያ ቀን በፊት መሆን አይችልም።"
+      : "End date cannot be before start date."
+  );
+  return;
+}
   if (
     career.startDate &&
     career.endDate &&
@@ -2376,6 +2442,20 @@ function saveCareer() {
     return;
   }
 
+if (
+  career.jobTitle.length > 100 ||
+  career.organization.length > 150 ||
+  career.workLocation.length > 150 ||
+  career.responsibilities.length > 2000 ||
+  career.achievements.length > 2000
+) {
+  alert(
+    am
+      ? "አንዳንድ የሥራ መረጃዎች ከተፈቀደው መጠን በላይ ናቸው።"
+      : "Some career fields exceed the allowed length."
+  );
+  return;
+}
   try {
 
     let careers = JSON.parse(
@@ -2527,7 +2607,18 @@ function saveEducation() {
     return;
   }
 
-  const currentYear = new Date().getFullYear();
+ if (
+  education.level.length > 100 ||
+  education.field.length > 150 ||
+  education.institution.length > 200
+) {
+  alert(
+    am
+      ? "አንዳንድ የትምህርት መረጃዎች ከተፈቀደው መጠን በላይ ናቸው።"
+      : "Some education fields exceed the allowed length."
+  );
+  return;
+}
 
   if (
     !/^\d{4}$/.test(education.graduationYear) ||
@@ -2596,6 +2687,15 @@ function viewEducation() {
     if (!Array.isArray(educationList)) {
       educationList = [];
     }
+  educationList = educationList.filter(item =>
+  item &&
+  typeof item === "object" &&
+  !Array.isArray(item) &&
+  typeof item.level === "string" &&
+  typeof item.field === "string" &&
+  typeof item.institution === "string" &&
+  typeof item.graduationYear === "string"
+);   
 
   } catch (error) {
 
