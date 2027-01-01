@@ -793,10 +793,10 @@ if (name === "Personal Background") {
       <h4>2. ${am ? "ከሌሎቹ የተለየው የትኛው ቁጥር ነው?" : "Which number is different?"}</h4>
       <select id="iq2" required>
         <option value="">${am ? "ይምረጡ" : "Select"}</option>
-        <option value="3">3</option>
-        <option value="6">6</option>
-        <option value="11">11</option>
-        <option value="12">12</option>
+      <option value="4">4</option>
+<option value="6">6</option>
+<option value="11">11</option>
+<option value="12">12</option> 
       </select>
 
       <h4>3. ${am ? "ሁሉም ድመቶች እንስሳት ናቸው?" : "Are all cats animals?"}</h4>
@@ -848,7 +848,7 @@ if (name === "Personal Background") {
 
       const validAnswers = [
         ["10", "12", "14"],
-        ["3", "6", "11", "12"],
+        ["4", "6", "11", "12"],
         ["Yes", "No"],
         ["20", "22", "24"],
         ["0.5", "0.75", "0.9"]
@@ -1069,30 +1069,32 @@ if (name === "Personal Background") {
         : "Answer the following questions to assess your skills."}
     </p>
 
-    <form id="skillsForm">
+   <form id="skillsForm">
 
-    <h4>1. ${am ? "በየትኛው ክህሎት ጠንካራ ነህ?" : "Which skill are you strongest in?"}</h4>
+  <h4>1. ${am ? "በየትኛው ክህሎት ጠንካራ ነህ?" : "Which skill are you strongest in?"}</h4>
 
-<select id="skill1" required>
-  <option value="">${am ? "ይምረጡ" : "Select"}</option>
+  <select id="skill1" required>
+    <option value="">
+      ${am ? "ይምረጡ" : "Select"}
+    </option>
 
-  <option value="10">
-    ${am ? "ግንኙነት" : "Communication"}
-  </option>
+    <option value="communication">
+      ${am ? "ግንኙነት" : "Communication"}
+    </option>
 
-  <option value="10">
-    ${am ? "ቴክኒካዊ ክህሎት" : "Technical Skills"}
-  </option>
+    <option value="technical">
+      ${am ? "ቴክኒካዊ ክህሎት" : "Technical Skills"}
+    </option>
 
-  <option value="10">
-    ${am ? "ችግር መፍታት" : "Problem Solving"}
-  </option>
+    <option value="problemSolving">
+      ${am ? "ችግር መፍታት" : "Problem Solving"}
+    </option>
 
-  <option value="10">
-    ${am ? "አመራር" : "Leadership"}
-  </option>
-</select>
-
+    <option value="leadership">
+      ${am ? "አመራር" : "Leadership"}
+    </option>
+  </select>
+</form>
       <h4>2. ${am ? "አስቸጋሪ ችግሮችን እንዴት ትፈታለህ?" : "How do you solve difficult problems?"}</h4>
       <select id="skill2" required>
         <option value="">${am ? "ይምረጡ" : "Select"}</option>
@@ -1136,38 +1138,50 @@ if (name === "Personal Background") {
     <div id="skillsResult"></div>
   `;
 
-  document.getElementById("skillsForm")
-    .addEventListener("submit", function(event) {
+ document.getElementById("skillsForm")
+  .addEventListener("submit", function(event) {
 
-      event.preventDefault();
+    event.preventDefault();
 
-      let total = 0;
+    let total = 0;
 
-      for (let i = 1; i <= 5; i++) {
+    // Check the first question separately
+    const selectedStrength =
+      document.getElementById("skill1").value;
 
-        const select =
-          document.getElementById("skill" + i);
+    if (!selectedStrength) {
+      alert(
+        am
+          ? "እባክዎ ሁሉንም ጥያቄዎች ይመልሱ።"
+          : "Please answer all questions."
+      );
+      return;
+    }
 
-        const value = Number(select.value);
+    // Calculate questions 2 to 5
+    for (let i = 2; i <= 5; i++) {
 
-        if (
-          !select.value ||
-          ![4, 5, 7, 10].includes(value)
-        ) {
-          alert(
-            am
-              ? "እባክዎ ሁሉንም ጥያቄዎች ይመልሱ።"
-              : "Please answer all questions."
-          );
-          return;
-        }
+      const select =
+        document.getElementById("skill" + i);
 
-        total += value;
+      const value = Number(select.value);
+
+      if (
+        !select.value ||
+        ![4, 5, 7, 10].includes(value)
+      ) {
+        alert(
+          am
+            ? "እባክዎ ሁሉንም ጥያቄዎች ይመልሱ።"
+            : "Please answer all questions."
+        );
+        return;
       }
 
-      const percentage =
-        Math.round(total / 50 * 100);
-
+      total += value;
+    }
+    const percentage =
+  Math.round(total / 40 * 100);  
       let level = "";
 
       if (percentage >= 80) {
