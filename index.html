@@ -535,8 +535,8 @@ if (name === "Personal Background") {
 
     <br><br>
 
-    <label>${am ? "የትውልድ ቀን" : "Date of Birth"}</label>
-    <input id="birthDate" type="date">
+ <label>${am ? "የትውልድ ቦታ" : "Place of Birth"}</label>
+<input id="birthPlace" type="text" maxlength="100"> 
 
     <br><br>
 
@@ -1665,19 +1665,26 @@ if (name === "Personal Background") {
         const futureCareer =
           getSavedData("futureCareerResult");
 
-        function formatValue(value) {
+    function formatValue(value) {
 
-          if (value === null || value === undefined || value === "") {
-            return "-";
-          }
+  if (
+    value === null ||
+    value === undefined ||
+    value === ""
+  ) {
+    return "-";
+  }
 
-          if (typeof value === "object") {
-            return escapeHTML(JSON.stringify(value));
-          }
+  if (Array.isArray(value)) {
+    return escapeHTML(value.join(", "));
+  }
 
-          return escapeHTML(value);
-        }
+  if (typeof value === "object") {
+    return escapeHTML(JSON.stringify(value));
+  }
 
+  return escapeHTML(String(value));
+}  
         function renderSection(title, data, emptyMessage) {
 
           let html = `<h2>${title}</h2>`;
@@ -2192,13 +2199,24 @@ if (typeof currentModule !== "undefined" && currentModule) {
 
   const education =
     getStoredData("educationHistory", []);
-   const skills =
-  JSON.parse(localStorage.getItem("skillsAssessment"));
+   let skills = null;
+
+try {
+  skills = JSON.parse(
+    localStorage.getItem("skillsAssessment")
+  );
+} catch (error) {
+  skills = null;
+}
 
 document.getElementById("skillsStatus").textContent =
-  skills
+  skills &&
+  typeof skills === "object" &&
+  !Array.isArray(skills) &&
+  typeof skills.score === "number" &&
+  typeof skills.level === "string"
     ? skills.score + "% - " + skills.level
-    : "Not completed";
+    : (am ? "አልተጠናቀቀም" : "Not completed");
 
   document.getElementById("personalStatus").textContent =
     person
@@ -2422,13 +2440,6 @@ if (career.startDate > today) {
   );
   return;
 }
-  alert(
-    am
-      ? "የሥራ መጨረሻ ቀን ከመጀመሪያ ቀን በፊት መሆን አይችልም።"
-      : "End date cannot be before start date."
-  );
-  return;
-}
   if (
     career.startDate &&
     career.endDate &&
@@ -2620,6 +2631,7 @@ function saveEducation() {
   return;
 }
 
+ const currentYear = new Date().getFullYear();
   if (
     !/^\d{4}$/.test(education.graduationYear) ||
     Number(education.graduationYear) < 1900 ||
